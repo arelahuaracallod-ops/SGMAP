@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SGMAP - Centro de Control</title>
+    <title>TRANSALTISA | SGMAP - Centro de Control</title>
     
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjMUI1MkEwIiBkPSJNMjU2IDBDMTE0LjYgMCAwIDExNC42IDAgMjU2czExNC42IDI1NiAyNTYgMjU2IDI1Ni0xMTQuNiAyNTYtMjU2UzM5Ny40IDAgMjU2IDB6bTAgNDY0Yy0xMTQuNyAwLTIwOC05My4zLTIwOC0yMDhTMTQxLjMgNDggMjU2IDQ4czIwOCA5My4zIDIwOCAyMDhTMzcwLjcgNDY0IDI1NiA0NjR6Ii8+PC9zdmc+" type="image/svg+xml">
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -28,19 +28,21 @@
     </script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="text-slate-800 antialiased relative">
+<body class="bg-slate-50 text-slate-800 antialiased relative">
 
     <nav class="sticky top-0 z-40 bg-transaltisa-primary/95 backdrop-blur-md text-white shadow-md border-b border-white/10">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
                 <div class="p-2 bg-white/10 rounded-lg"><i class="fas fa-satellite-dish text-xl text-blue-200"></i></div>
-                <h1 onclick="abrirModalPass()" class="text-xl font-bold tracking-wide cursor-pointer hover:text-blue-200 transition">TRANSALTISA <span class="text-sm font-normal text-blue-200 opacity-80">| SGMAP </span></h1>
+                <h1 onclick="abrirModalPass()" class="text-xl font-bold tracking-wide cursor-pointer hover:text-blue-200 transition" title="Administración de Proveedores">
+                    TRANSALTISA <span class="text-sm font-normal text-blue-200 opacity-80">| SGMAP</span>
+                </h1>
             </div>
             <div class="flex items-center gap-3">
-                <button onclick="abrirDashboard()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 shadow-sm">
+                <button type="button" onclick="abrirDashboard()" class="bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 shadow-sm">
                     <i class="fas fa-chart-line text-blue-300"></i> Dashboard de Control
                 </button>
-                <div class="text-sm font-medium flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full hidden sm:flex">
+                <div class="text-sm font-medium items-center gap-2 bg-white/10 px-4 py-2 rounded-full hidden sm:flex">
                     <i class="fas fa-user-circle text-lg"></i> Centro de Control
                 </div>
             </div>
@@ -48,6 +50,7 @@
     </nav>
 
     <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- COLUMNA IZQUIERDA: NUEVO REQUERIMIENTO -->
         <div class="lg:col-span-1">
             <div class="bg-white rounded-2xl shadow-modern border border-slate-100 p-7">
                 <h2 class="text-lg font-bold mb-6 text-slate-800 flex items-center gap-2">
@@ -55,13 +58,13 @@
                 </h2>
                 <form id="ticketForm" class="space-y-5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Proveedor</label>
+                        <label for="proveedor" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Proveedor</label>
                         <select id="proveedor" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all" required>
                             <option value="">Cargando...</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Proyecto</label>
+                        <label for="proyecto" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Proyecto</label>
                         <select id="proyecto" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all" required>
                             <option value="">Seleccionar Proyecto...</option>
                             <option value="Transaltisa">Transaltisa</option>
@@ -73,11 +76,11 @@
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Unidad</label>
+                            <label for="unidad" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Unidad</label>
                             <input type="text" id="unidad" placeholder="Ej. BEY899" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 uppercase outline-none transition-all" required>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Prioridad</label>
+                            <label for="prioridad" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Prioridad</label>
                             <select id="prioridad" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all">
                                 <option value="Media">Media (48h)</option>
                                 <option value="Alta">Alta (24h)</option>
@@ -86,11 +89,11 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Asunto</label>
+                        <label for="asunto" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Asunto</label>
                         <input type="text" id="asunto" placeholder="Ej. Revisión de GPS, Falla de Cámara..." class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all" required>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Detalle Extendido</label>
+                        <label for="incidencia" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Detalle Extendido</label>
                         <textarea id="incidencia" rows="3" placeholder="Descripción clara del problema..." class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all resize-none" required></textarea>
                     </div>
                     <button type="submit" class="w-full bg-gradient-to-r from-transaltisa-primary to-transaltisa-secondary hover:shadow-lg hover:-translate-y-0.5 text-white font-semibold py-3.5 px-4 rounded-xl transition-all flex justify-center items-center gap-2">
@@ -101,6 +104,7 @@
             </div>
         </div>
 
+        <!-- COLUMNA DERECHA: KPI Y TABLA -->
         <div class="lg:col-span-2 space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="bg-white rounded-2xl shadow-modern border border-slate-100 p-6 flex items-center justify-between">
@@ -134,13 +138,15 @@
                             <i class="fas fa-search absolute left-3.5 top-2.5 text-slate-400 text-sm"></i>
                             <input type="text" id="buscador" placeholder="Buscar ID, placa..." class="pl-10 pr-4 py-2 bg-slate-50 border-none rounded-full text-sm focus:ring-2 focus:ring-transaltisa-secondary/30 w-full md:w-64 outline-none transition-all">
                         </div>
-                        <button class="text-slate-500 bg-slate-50 hover:bg-slate-100 hover:text-transaltisa-secondary h-9 w-9 rounded-full flex items-center justify-center transition-all" onclick="cargarDatosGenerales()"><i class="fas fa-sync-alt text-sm"></i></button>
+                        <button type="button" title="Actualizar datos" class="text-slate-500 bg-slate-50 hover:bg-slate-100 hover:text-transaltisa-secondary h-9 w-9 rounded-full flex items-center justify-center transition-all" onclick="cargarDatosGenerales()">
+                            <i class="fas fa-sync-alt text-sm"></i>
+                        </button>
                     </div>
                 </div>
                 
                 <div class="overflow-x-auto max-h-[500px]">
                     <table class="w-full text-left border-collapse">
-                        <thead class="sticky top-0 bg-white/90 backdrop-blur-sm shadow-sm z-10">
+                        <thead class="sticky top-0 bg-white/95 backdrop-blur-sm shadow-sm z-10">
                             <tr class="text-slate-400 text-xs font-semibold uppercase tracking-wider">
                                 <th class="px-6 py-4">Ticket</th>
                                 <th class="px-6 py-4">Proveedor</th>
@@ -163,50 +169,89 @@
     <div id="dashboardModal" class="hidden fixed inset-0 bg-slate-900/70 z-[70] flex justify-center items-center backdrop-blur-sm p-4">
         <div id="dashboardContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl p-7 border-t-4 border-transaltisa-secondary relative flex flex-col h-[90vh] overflow-y-auto">
             <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-5 gap-3 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3"><h2 class="text-xl font-bold text-slate-800"><i class="fas fa-chart-bar text-transaltisa-secondary mr-2"></i> Dashboard Ejecutivo de Control</h2></div>
+                <div class="flex items-center gap-3">
+                    <h2 class="text-xl font-bold text-slate-800"><i class="fas fa-chart-bar text-transaltisa-secondary mr-2"></i> Dashboard Ejecutivo de Control</h2>
+                </div>
                 <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
-                    <select id="filtroDashboard" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()"><option value="TODOS">Todos los Proveedores</option></select>
-                    <select id="filtroProyecto" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
-                        <option value="TODOS">Todos los Proyectos</option><option value="Transaltisa">Transaltisa</option><option value="Quellaveco">Quellaveco</option><option value="Marcobre Concentrado">Marcobre Concentrado</option><option value="Antamina">Antamina</option><option value="Flota Spot Arequipa">Flota Spot Arequipa</option>
+                    <select id="filtroDashboard" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
+                        <option value="TODOS">Todos los Proveedores</option>
                     </select>
-                    <div class="date-filter-group" style="display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 10px;">
-                      <label for="filtroFechaDesde" style="font-size: 12px; font-weight: 600; color: #64748b;">Desde:</label>
-                      <input type="date" id="filtroFechaDesde" style="border: none; background: transparent; font-size: 13px; color: #1e293b; outline: none; cursor: pointer;">
-                      
-                      <span style="color: #cbd5e1;">|</span>
-                      
-                      <label for="filtroFechaHasta" style="font-size: 12px; font-weight: 600; color: #64748b;">Hasta:</label>
-                      <input type="date" id="filtroFechaHasta" style="border: none; background: transparent; font-size: 13px; color: #1e293b; outline: none; cursor: pointer;">
-                      
-                      <button type="button" id="btnLimpiarFechas" title="Ver todo el histórico" style="border: none; background: #e2e8f0; color: #475569; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600; cursor: pointer; margin-left: 2px;">
-                        Todo
-                      </button>
+                    <select id="filtroProyecto" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
+                        <option value="TODOS">Todos los Proyectos</option>
+                        <option value="Transaltisa">Transaltisa</option>
+                        <option value="Quellaveco">Quellaveco</option>
+                        <option value="Marcobre Concentrado">Marcobre Concentrado</option>
+                        <option value="Antamina">Antamina</option>
+                        <option value="Flota Spot Arequipa">Flota Spot Arequipa</option>
+                    </select>
+
+                    <!-- SELECTOR DE FECHAS (CALENDARIO) -->
+                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                        <label for="filtroFechaDesde" class="font-semibold text-slate-500">Desde:</label>
+                        <input type="date" id="filtroFechaDesde" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer">
+                        
+                        <span class="text-slate-300 mx-0.5">|</span>
+                        
+                        <label for="filtroFechaHasta" class="font-semibold text-slate-500">Hasta:</label>
+                        <input type="date" id="filtroFechaHasta" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer">
+                        
+                        <button type="button" id="btnLimpiarFechas" title="Ver todo el histórico" class="ml-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded-md transition-colors">
+                            Todo
+                        </button>
                     </div>
+
                     <div id="botonesExportacion" class="flex gap-2 ml-auto xl:ml-0">
-                        <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"><i class="fas fa-file-excel"></i> Excel</button>
-                        <button onclick="exportarPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"><i class="fas fa-file-pdf"></i> PDF</button>
+                        <button type="button" onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
+                            <i class="fas fa-file-excel"></i> Excel
+                        </button>
+                        <button type="button" onclick="exportarPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
                     </div>
-                    <button id="btnCerrarDash" onclick="cerrarDashboard()" class="text-slate-400 hover:text-red-500 bg-slate-50 hover:bg-slate-100 h-9 w-9 rounded-full transition-colors flex justify-center items-center flex-shrink-0"><i class="fas fa-times text-base"></i></button>
+                    <button type="button" id="btnCerrarDash" onclick="cerrarDashboard()" class="text-slate-400 hover:text-red-500 bg-slate-50 hover:bg-slate-100 h-9 w-9 rounded-full transition-colors flex justify-center items-center flex-shrink-0">
+                        <i class="fas fa-times text-base"></i>
+                    </button>
                 </div>
             </div>
+
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-5">
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-center justify-between">
-                    <div><div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Total Solicitudes</div><div id="dash-total" class="text-2xl font-black text-slate-700">0</div></div><i class="fas fa-folder-open text-2xl text-slate-300"></i>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Total Solicitudes</div>
+                        <div id="dash-total" class="text-2xl font-black text-slate-700">0</div>
+                    </div>
+                    <i class="fas fa-folder-open text-2xl text-slate-300"></i>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-center justify-between">
-                    <div><div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Atenciones Finalizadas</div><div id="dash-atenciones" class="text-2xl font-black text-emerald-600">0</div></div><i class="fas fa-check-circle text-2xl text-emerald-200"></i>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Atenciones Finalizadas</div>
+                        <div id="dash-atenciones" class="text-2xl font-black text-emerald-600">0</div>
+                    </div>
+                    <i class="fas fa-check-circle text-2xl text-emerald-200"></i>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-center justify-between">
-                    <div><div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Tiempo Promedio</div><div id="dash-tiempo" class="text-2xl font-black text-blue-600">0 hrs</div></div><i class="fas fa-stopwatch text-2xl text-blue-200"></i>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Tiempo Promedio</div>
+                        <div id="dash-tiempo" class="text-2xl font-black text-blue-600">0 hrs</div>
+                    </div>
+                    <i class="fas fa-stopwatch text-2xl text-blue-200"></i>
                 </div>
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-center justify-between">
-                    <div><div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">% Efectividad</div><div id="dash-sla" class="text-2xl font-black text-purple-600">100%</div></div><i class="fas fa-award text-2xl text-purple-200"></i>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">% Efectividad</div>
+                        <div id="dash-sla" class="text-2xl font-black text-purple-600">100%</div>
+                    </div>
+                    <i class="fas fa-award text-2xl text-purple-200"></i>
                 </div>
             </div>
+
             <div id="contenedorGraficos" class="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1 min-h-[220px]">
                 <div class="lg:col-span-2 relative bg-slate-50/50 p-3 rounded-xl border border-slate-100 flex flex-col">
                     <div id="leyendaEstados" class="flex justify-center gap-4 text-[11px] font-bold text-slate-500 mb-1">
-                        <span class="flex items-center gap-1"><i class="fas fa-circle text-amber-500 text-[8px]"></i> Pendiente</span><span class="flex items-center gap-1"><i class="fas fa-circle text-blue-500 text-[8px]"></i> En Atención</span><span class="flex items-center gap-1"><i class="fas fa-circle text-purple-500 text-[8px]"></i> En Verificación</span><span class="flex items-center gap-1"><i class="fas fa-circle text-emerald-500 text-[8px]"></i> Cerrada</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-circle text-amber-500 text-[8px]"></i> Pendiente</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-circle text-blue-500 text-[8px]"></i> En Atención</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-circle text-purple-500 text-[8px]"></i> En Verificación</span>
+                        <span class="flex items-center gap-1"><i class="fas fa-circle text-emerald-500 text-[8px]"></i> Cerrada</span>
                     </div>
                     <div class="flex-1 relative w-full"><canvas id="proveedorChart"></canvas></div>
                 </div>
@@ -225,17 +270,23 @@
                 <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                     <i class="fas fa-clipboard-check text-purple-600"></i> Validación de Ticket <span id="valTicketId" class="text-purple-600"></span>
                 </h2>
-                <button onclick="cerrarModalValidacion()" class="text-slate-400 hover:text-red-500 bg-slate-100 h-8 w-8 rounded-full transition-colors"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="cerrarModalValidacion()" class="text-slate-400 hover:text-red-500 bg-slate-100 h-8 w-8 rounded-full transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
             <p class="text-sm text-slate-600 mb-5">Revise la atención del proveedor. Si la solución es conforme, apruebe y cierre el ticket. Si el servicio no cumple lo solicitado, registre el motivo y devuelva el ticket.</p>
             <div class="mb-5">
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Motivo / Observaciones (Requerido para devolver)</label>
+                <label for="valObservaciones" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Motivo / Observaciones (Requerido para devolver)</label>
                 <textarea id="valObservaciones" rows="3" placeholder="Indique claramente qué falta corregir..." class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-purple-500 outline-none transition-all resize-none"></textarea>
             </div>
             <p id="valMsg" class="text-sm text-center font-bold mb-4 hidden"></p>
             <div class="flex gap-3">
-                <button id="btnDevolver" onclick="procesarValidacion('observar')" class="flex-1 py-3 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 font-bold transition-colors flex justify-center items-center gap-2"><i class="fas fa-undo"></i> Devolver</button>
-                <button id="btnAprobar" onclick="procesarValidacion('cerrar')" class="flex-1 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold transition-colors flex justify-center items-center gap-2 shadow-md"><i class="fas fa-check-circle"></i> Aprobar y Cerrar</button>
+                <button type="button" id="btnDevolver" onclick="procesarValidacion('observar')" class="flex-1 py-3 text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 font-bold transition-colors flex justify-center items-center gap-2">
+                    <i class="fas fa-undo"></i> Devolver
+                </button>
+                <button type="button" id="btnAprobar" onclick="procesarValidacion('cerrar')" class="flex-1 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold transition-colors flex justify-center items-center gap-2 shadow-md">
+                    <i class="fas fa-check-circle"></i> Aprobar y Cerrar
+                </button>
             </div>
         </div>
     </div>
@@ -247,8 +298,8 @@
             <h2 class="text-center text-lg font-bold text-slate-800 mb-6">Acceso Restringido</h2>
             <input type="password" id="adminPass" placeholder="••••••••" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-center tracking-widest focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary outline-none mb-6" onkeypress="if(event.key === 'Enter') verificarClave()">
             <div class="flex gap-3">
-                <button onclick="document.getElementById('passModal').classList.add('hidden')" class="flex-1 py-3 text-slate-500 bg-slate-100 rounded-xl hover:bg-slate-200 font-semibold transition-colors">Cancelar</button>
-                <button onclick="verificarClave()" class="flex-1 py-3 bg-transaltisa-secondary text-white rounded-xl hover:bg-transaltisa-hover font-bold transition-colors">Verificar</button>
+                <button type="button" onclick="document.getElementById('passModal').classList.add('hidden')" class="flex-1 py-3 text-slate-500 bg-slate-100 rounded-xl hover:bg-slate-200 font-semibold transition-colors">Cancelar</button>
+                <button type="button" onclick="verificarClave()" class="flex-1 py-3 bg-transaltisa-secondary text-white rounded-xl hover:bg-transaltisa-hover font-bold transition-colors">Verificar</button>
             </div>
         </div>
     </div>
@@ -258,18 +309,22 @@
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-7 border-t-4 border-transaltisa-primary relative">
             <div class="flex justify-between items-center mb-6">
                 <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-shield-alt text-transaltisa-secondary"></i> Gestión de Proveedores</h2>
-                <button onclick="cerrarAdmin()" class="text-slate-400 hover:text-red-500 bg-slate-100 h-8 w-8 rounded-full transition-colors"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="cerrarAdmin()" class="text-slate-400 hover:text-red-500 bg-slate-100 h-8 w-8 rounded-full transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
             <form id="adminForm" class="space-y-5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Nombre (ID)</label>
+                    <label for="nuevoProveedor" class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Nombre (ID)</label>
                     <input type="text" id="nuevoProveedor" placeholder="Ej. EMPRESA X" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary uppercase outline-none" required>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Correos Asociados</label>
-                    <textarea id="nuevoCorreos" rows="3" placeholder="correo1@.com, correo2@.com" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary lowercase outline-none resize-none" required></textarea>
+                    <label for="nuevoCorreos" class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Correos Asociados</label>
+                    <textarea id="nuevoCorreos" rows="3" placeholder="correo1@empresa.com, correo2@empresa.com" class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary lowercase outline-none resize-none" required></textarea>
                 </div>
-                <button type="submit" id="btnGuardarProv" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex justify-center items-center gap-2"><i class="fas fa-cloud-upload-alt"></i> Sincronizar Datos</button>
+                <button type="submit" id="btnGuardarProv" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex justify-center items-center gap-2">
+                    <i class="fas fa-cloud-upload-alt"></i> Sincronizar Datos
+                </button>
                 <p id="adminMsg" class="text-sm text-center font-bold mt-2 hidden"></p>
             </form>
         </div>
