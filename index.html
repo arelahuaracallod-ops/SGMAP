@@ -169,9 +169,19 @@
                     <select id="filtroProyecto" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
                         <option value="TODOS">Todos los Proyectos</option><option value="Transaltisa">Transaltisa</option><option value="Quellaveco">Quellaveco</option><option value="Marcobre Concentrado">Marcobre Concentrado</option><option value="Antamina">Antamina</option><option value="Flota Spot Arequipa">Flota Spot Arequipa</option>
                     </select>
-                    <select id="filtroTemporalidad" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
-                        <option value="TODO">Todo el Histórico</option><option value="HOY">Hoy</option><option value="SEMANA">Últimos 7 días</option><option value="MES">Este Mes</option><option value="ANIO">Este Año</option>
-                    </select>
+                    <div class="date-filter-group" style="display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 10px;">
+                      <label for="filtroFechaDesde" style="font-size: 12px; font-weight: 600; color: #64748b;">Desde:</label>
+                      <input type="date" id="filtroFechaDesde" style="border: none; background: transparent; font-size: 13px; color: #1e293b; outline: none; cursor: pointer;">
+                      
+                      <span style="color: #cbd5e1;">|</span>
+                      
+                      <label for="filtroFechaHasta" style="font-size: 12px; font-weight: 600; color: #64748b;">Hasta:</label>
+                      <input type="date" id="filtroFechaHasta" style="border: none; background: transparent; font-size: 13px; color: #1e293b; outline: none; cursor: pointer;">
+                      
+                      <button type="button" id="btnLimpiarFechas" title="Ver todo el histórico" style="border: none; background: #e2e8f0; color: #475569; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600; cursor: pointer; margin-left: 2px;">
+                        Todo
+                      </button>
+                    </div>
                     <div id="botonesExportacion" class="flex gap-2 ml-auto xl:ml-0">
                         <button onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"><i class="fas fa-file-excel"></i> Excel</button>
                         <button onclick="exportarPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"><i class="fas fa-file-pdf"></i> PDF</button>
