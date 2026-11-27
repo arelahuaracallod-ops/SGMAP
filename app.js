@@ -50,13 +50,16 @@ function cerrarDashboard() {
 }
 
 // --- BÚSQUEDA ---
-document.getElementById('buscador').addEventListener('input', function(e) {
-    const filtro = e.target.value.toLowerCase();
-    const filas = document.querySelectorAll('#tablaCuerpo tr');
-    filas.forEach(fila => { 
-        fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none'; 
+const buscadorEl = document.getElementById('buscador');
+if (buscadorEl) {
+    buscadorEl.addEventListener('input', function(e) {
+        const filtro = e.target.value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaCuerpo tr');
+        filas.forEach(fila => { 
+            fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none'; 
+        });
     });
-});
+}
 
 // --- OPERACIONES PRINCIPALES ---
 async function procesarValidacion(accion) {
@@ -93,81 +96,121 @@ async function procesarValidacion(accion) {
     }
 }
 
-document.getElementById('adminForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('btnGuardarProv');
-    const msg = document.getElementById('adminMsg');
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'; btn.disabled = true;
-    try {
-        await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, 
-        body: JSON.stringify({ action: 'guardarProveedor', proveedor: document.getElementById('nuevoProveedor').value.toUpperCase().trim(), correos: document.getElementById('nuevoCorreos').value.toLowerCase().trim() }) });
-        msg.textContent = "Guardado con éxito"; msg.className = "text-sm text-center font-bold mt-3 text-green-600 block";
-        document.getElementById('adminForm').reset();
-        setTimeout(() => { cerrarAdmin(); cargarDatosGenerales(); }, 1500);
-    } catch (error) { 
-        msg.textContent = "Error al guardar"; msg.className = "text-sm text-center font-bold mt-3 text-red-600 block"; 
-    } finally { 
-        btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sincronizar Datos'; btn.disabled = false; 
-    }
-});
+const adminFormEl = document.getElementById('adminForm');
+if (adminFormEl) {
+    adminFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnGuardarProv');
+        const msg = document.getElementById('adminMsg');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'; btn.disabled = true;
+        try {
+            await fetch(APPS_SCRIPT_URL, { 
+                method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ 
+                    action: 'guardarProveedor', 
+                    proveedor: document.getElementById('nuevoProveedor').value.toUpperCase().trim(), 
+                    correos: document.getElementById('nuevoCorreos').value.toLowerCase().trim() 
+                }) 
+            });
+            msg.textContent = "Guardado con éxito"; msg.className = "text-sm text-center font-bold mt-3 text-green-600 block";
+            adminFormEl.reset();
+            setTimeout(() => { cerrarAdmin(); cargarDatosGenerales(); }, 1500);
+        } catch (error) { 
+            msg.textContent = "Error al guardar"; msg.className = "text-sm text-center font-bold mt-3 text-red-600 block"; 
+        } finally { 
+            btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sincronizar Datos'; btn.disabled = false; 
+        }
+    });
+}
 
-document.getElementById('ticketForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('ticketForm').querySelector('button');
-    const msg = document.getElementById('statusMsg');
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...'; btn.disabled = true;
-    try {
-        await fetch(APPS_SCRIPT_URL, { 
-            method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify({ action: 'nuevoTicket', proveedor: document.getElementById('proveedor').value, proyecto: document.getElementById('proyecto').value, unidad: document.getElementById('unidad').value.toUpperCase(), prioridad: document.getElementById('prioridad').value, asunto: document.getElementById('asunto').value, incidencia: document.getElementById('incidencia').value }) 
-        });
-        msg.textContent = "¡Ticket Desplegado!"; msg.className = "text-sm text-center font-bold mt-3 text-green-500 block";
-        document.getElementById('ticketForm').reset();
-        setTimeout(cargarDatosGenerales, 1500);
-    } catch (error) { 
-        msg.textContent = "Error de red"; msg.className = "text-sm text-center font-bold mt-3 text-red-500 block"; 
-    } finally { 
-        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Desplegar Ticket'; btn.disabled = false; setTimeout(() => msg.classList.add('hidden'), 5000); 
-    }
-});
+const ticketFormEl = document.getElementById('ticketForm');
+if (ticketFormEl) {
+    ticketFormEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = ticketFormEl.querySelector('button');
+        const msg = document.getElementById('statusMsg');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...'; btn.disabled = true;
+        try {
+            await fetch(APPS_SCRIPT_URL, { 
+                method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ 
+                    action: 'nuevoTicket', 
+                    proveedor: document.getElementById('proveedor').value, 
+                    proyecto: document.getElementById('proyecto').value, 
+                    unidad: document.getElementById('unidad').value.toUpperCase().trim(), 
+                    prioridad: document.getElementById('prioridad').value, 
+                    asunto: document.getElementById('asunto').value.trim(), 
+                    incidencia: document.getElementById('incidencia').value.trim() 
+                }) 
+            });
+            msg.textContent = "¡Ticket Desplegado!"; msg.className = "text-sm text-center font-bold mt-3 text-green-500 block";
+            ticketFormEl.reset();
+            setTimeout(cargarDatosGenerales, 1500);
+        } catch (error) { 
+            msg.textContent = "Error de red"; msg.className = "text-sm text-center font-bold mt-3 text-red-500 block"; 
+        } finally { 
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Desplegar Ticket'; btn.disabled = false; 
+            setTimeout(() => msg.classList.add('hidden'), 5000); 
+        }
+    });
+}
 
 // --- CÁLCULOS Y LÓGICA DE DATOS ---
 function parseHoras(t) {
     const estadoNorm = (t.estado || "").trim().toLowerCase();
     
     if (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
-        if (t.tiempo) {
-            return parseInt(t.tiempo.toString().replace(/\D/g, '')) || 0;
-        } else {
-            return 0; 
+        if (t.tiempo !== undefined && t.tiempo !== null && t.tiempo !== '') {
+            return parseInt(t.tiempo.toString().replace(/\D/g, ''), 10) || 0;
         }
+        return 0; 
     }
-    return Math.floor((new Date() - new Date(t.fecha)) / (1000 * 60 * 60));
+    const fechaInicio = new Date(t.fecha);
+    if (isNaN(fechaInicio.getTime())) return 0;
+    return Math.max(0, Math.floor((new Date() - fechaInicio) / (1000 * 60 * 60)));
 }
 
-function filtrarPorTemporalidad(tickets) {
-    const modo = document.getElementById('filtroTemporalidad').value;
-    if (modo === 'TODO') return tickets;
-    const ahora = new Date();
+function filtrarPorRangoFechas(tickets) {
+    const desdeVal = document.getElementById('filtroFechaDesde')?.value || '';
+    const hastaVal = document.getElementById('filtroFechaHasta')?.value || '';
+
+    if (!desdeVal && !hastaVal) return tickets;
+
+    const fechaDesde = desdeVal ? new Date(desdeVal + 'T00:00:00') : null;
+    const fechaHasta = hastaVal ? new Date(hastaVal + 'T23:59:59') : null;
+
     return tickets.filter(t => {
+        if (!t.fecha) return false;
         const fechaTicket = new Date(t.fecha);
-        if (modo === 'HOY') return fechaTicket.toDateString() === ahora.toDateString();
-        if (modo === 'SEMANA') return (ahora - fechaTicket) / (1000 * 60 * 60 * 24) <= 7;
-        if (modo === 'MES') return fechaTicket.getMonth() === ahora.getMonth() && fechaTicket.getFullYear() === ahora.getFullYear();
-        if (modo === 'ANIO') return fechaTicket.getFullYear() === ahora.getFullYear();
+        if (isNaN(fechaTicket.getTime())) return false;
+        if (fechaDesde && fechaTicket < fechaDesde) return false;
+        if (fechaHasta && fechaTicket > fechaHasta) return false;
         return true;
     });
 }
 
+function obtenerTextoPeriodoSeleccionado() {
+    const desdeVal = document.getElementById('filtroFechaDesde')?.value || '';
+    const hastaVal = document.getElementById('filtroFechaHasta')?.value || '';
+    if (desdeVal && hastaVal) return `Del ${desdeVal} al ${hastaVal}`;
+    if (desdeVal) return `Desde ${desdeVal}`;
+    if (hastaVal) return `Hasta ${hastaVal}`;
+    return 'Todo el Histórico';
+}
+
+function obtenerDatosFiltrados() {
+    const prov = document.getElementById('filtroDashboard')?.value || 'TODOS';
+    const proy = document.getElementById('filtroProyecto')?.value || 'TODOS';
+    let filtrados = ticketsData;
+    if (prov !== "TODOS") filtrados = filtrados.filter(t => t.proveedor === prov);
+    if (proy !== "TODOS") filtrados = filtrados.filter(t => t.proyecto === proy);
+    return filtrarPorRangoFechas(filtrados);
+}
+
 // --- DASHBOARD Y GRÁFICOS ---
 function actualizarDashboardUI() {
-    const proveedorSel = document.getElementById('filtroDashboard').value;
-    const proyectoSel = document.getElementById('filtroProyecto').value;
-    
-    let filtrados = ticketsData;
-    if (proveedorSel !== "TODOS") filtrados = filtrados.filter(t => t.proveedor === proveedorSel);
-    if (proyectoSel !== "TODOS") filtrados = filtrados.filter(t => t.proyecto === proyectoSel);
-    filtrados = filtrarPorTemporalidad(filtrados);
+    const proveedorSel = document.getElementById('filtroDashboard')?.value || 'TODOS';
+    const filtrados = obtenerDatosFiltrados();
     
     let atenciones = 0, sumaHoras = 0, cumplidosSLA = 0, totalCerradosOSLA = 0;
     const fallasConteo = { 'GPS': 0, 'Cámaras': 0, 'Energía': 0, 'Otros': 0 };
@@ -176,20 +219,20 @@ function actualizarDashboardUI() {
         const textoBusqueda = ((t.asunto || "") + " " + (t.incidencia || "")).toLowerCase();
         const estadoNorm = (t.estado || "").trim().toLowerCase();
         
-        if(textoBusqueda.includes('gps') || textoBusqueda.includes('satelital')) fallasConteo['GPS']++;
-        else if(textoBusqueda.includes('camara') || textoBusqueda.includes('cámara') || textoBusqueda.includes('video')) fallasConteo['Cámaras']++;
-        else if(textoBusqueda.includes('energia') || textoBusqueda.includes('energía') || textoBusqueda.includes('bateria') || textoBusqueda.includes('corriente')) fallasConteo['Energía']++;
+        if (textoBusqueda.includes('gps') || textoBusqueda.includes('satelital')) fallasConteo['GPS']++;
+        else if (textoBusqueda.includes('camara') || textoBusqueda.includes('cámara') || textoBusqueda.includes('video')) fallasConteo['Cámaras']++;
+        else if (textoBusqueda.includes('energia') || textoBusqueda.includes('energía') || textoBusqueda.includes('bateria') || textoBusqueda.includes('corriente')) fallasConteo['Energía']++;
         else fallasConteo['Otros']++;
 
-        if(estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
+        if (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
             atenciones++;
             const h = parseHoras(t);
             sumaHoras += h;
             totalCerradosOSLA++;
             let limiteSLA = 48;
-            if(t.prioridad === 'Crítica') limiteSLA = 4;
-            else if(t.prioridad === 'Alta') limiteSLA = 24;
-            if(h <= limiteSLA) cumplidosSLA++;
+            if (t.prioridad && t.prioridad.includes('Crítica')) limiteSLA = 4;
+            else if (t.prioridad && t.prioridad.includes('Alta')) limiteSLA = 24;
+            if (h <= limiteSLA) cumplidosSLA++;
         }
     });
 
@@ -204,7 +247,10 @@ function actualizarDashboardUI() {
     if (chartInstance) chartInstance.destroy();
     if (fallaChartInstance) fallaChartInstance.destroy();
 
-    document.getElementById('leyendaEstados').style.display = proveedorSel === "TODOS" ? "none" : "flex";
+    const leyendaEstados = document.getElementById('leyendaEstados');
+    if (leyendaEstados) {
+        leyendaEstados.style.display = proveedorSel === "TODOS" ? "none" : "flex";
+    }
 
     if (proveedorSel === "TODOS") {
         const labels = proveedoresData.map(p => p.nombre);
@@ -232,9 +278,9 @@ function actualizarDashboardUI() {
                     data: filtrados.map(t => parseHoras(t)), 
                     backgroundColor: filtrados.map(t => {
                         const st = (t.estado || "").trim().toLowerCase();
-                        if(st === 'pendiente') return '#f59e0b';
-                        if(st === 'en atención' || st === 'en atencion') return '#3b82f6';
-                        if(st === 'en verificación' || st === 'en verificacion') return '#a855f7';
+                        if (st === 'pendiente') return '#f59e0b';
+                        if (st === 'en atención' || st === 'en atencion') return '#3b82f6';
+                        if (st === 'en verificación' || st === 'en verificacion') return '#a855f7';
                         return '#10b981';
                     }), 
                     borderRadius: 6, maxBarThickness: 35 
@@ -245,27 +291,32 @@ function actualizarDashboardUI() {
     }
 
     fallaChartInstance = new Chart(ctxFalla, {
-        type: 'doughnut', data: { labels: ['GPS', 'Cámaras', 'Energía', 'Otros'], datasets: [{ data: [fallasConteo['GPS'], fallasConteo['Cámaras'], fallasConteo['Energía'], fallasConteo['Otros']], backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#cbd5e1'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
+        type: 'doughnut', 
+        data: { 
+            labels: ['GPS', 'Cámaras', 'Energía', 'Otros'], 
+            datasets: [{ 
+                data: [fallasConteo['GPS'], fallasConteo['Cámaras'], fallasConteo['Energía'], fallasConteo['Otros']], 
+                backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#cbd5e1'], 
+                borderWidth: 0 
+            }] 
+        }, 
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false, 
+            animation: { duration: 0 }, 
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } 
+        }
     });
 }
 
 // --- FUNCIONES DE EXPORTACIÓN ---
-function obtenerDatosFiltrados() {
-    const prov = document.getElementById('filtroDashboard').value;
-    const proy = document.getElementById('filtroProyecto').value;
-    let filtrados = ticketsData;
-    if (prov !== "TODOS") filtrados = filtrados.filter(t => t.proveedor === prov);
-    if (proy !== "TODOS") filtrados = filtrados.filter(t => t.proyecto === proy);
-    return filtrarPorTemporalidad(filtrados);
-}
-
 function exportarExcel() {
-    const prov = document.getElementById('filtroDashboard').value;
-    const proy = document.getElementById('filtroProyecto').value;
-    const temp = document.getElementById('filtroTemporalidad').options[document.getElementById('filtroTemporalidad').selectedIndex].text;
+    const prov = document.getElementById('filtroDashboard')?.value || 'TODOS';
+    const proy = document.getElementById('filtroProyecto')?.value || 'TODOS';
+    const temp = obtenerTextoPeriodoSeleccionado();
     
     const kpiData = [
-        ["SGMAP - REPORTE EJECUTIVO DE CONTROL"],
+        ["TRANSALTISA | SGMAP - REPORTE EJECUTIVO DE CONTROL"],
         ["Fecha de Emisión:", new Date().toLocaleString()],
         ["Filtro Proveedor:", prov],
         ["Filtro Proyecto:", proy],
@@ -283,7 +334,7 @@ function exportarExcel() {
     const filtrados = obtenerDatosFiltrados();
     const tableHeaders = ["Ticket ID", "Fecha y Hora", "Proveedor", "Proyecto", "Unidad", "Prioridad", "Estado", "Horas Consumidas", "Asunto", "Detalle de Falla"];
     const tableRows = filtrados.map(t => [
-        t.ticket, t.fecha, t.proveedor, t.proyecto, t.unidad, t.prioridad, t.estado, parseHoras(t), t.asunto || "N/A", t.incidencia
+        t.ticket, t.fecha, t.proveedor, t.proyecto || "N/A", t.unidad, t.prioridad, t.estado, parseHoras(t), t.asunto || "N/A", t.incidencia || "N/A"
     ]);
 
     const finalData = kpiData.concat([tableHeaders]).concat(tableRows);
@@ -310,8 +361,8 @@ function exportarPDF() {
     divEncabezado.id = "pdfHeader";
     divEncabezado.innerHTML = `
         <div style="text-align:center; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 15px;">
-            <h1 style="color:#0B336A; font-family: sans-serif; font-size: 24px; font-weight: 800; margin:0;">SGMAP | REPORTE EJECUTIVO DE CONTROL</h1>
-            <p style="color:#64748b; font-size: 12px; margin-top:5px;">Documento generado el: ${new Date().toLocaleString()}</p>
+            <h1 style="color:#0B336A; font-family: sans-serif; font-size: 24px; font-weight: 800; margin:0;">TRANSALTISA | SGMAP - REPORTE EJECUTIVO DE CONTROL</h1>
+            <p style="color:#64748b; font-size: 12px; margin-top:5px;">Periodo: ${obtenerTextoPeriodoSeleccionado()} | Generado el: ${new Date().toLocaleString()}</p>
         </div>
     `;
     elemento.prepend(divEncabezado);
@@ -347,7 +398,7 @@ async function cargarDatosGenerales() {
         ticketsData = data.tickets || data;
         proveedoresData = data.proveedores || [];
 
-        if(proveedoresData.length > 0) {
+        if (proveedoresData.length > 0) {
             const prevProv = selectProv.value; const prevFiltro = filtroDash.value;
             selectProv.innerHTML = '<option value="">Seleccionar...</option>';
             filtroDash.innerHTML = '<option value="TODOS">Todos los Proveedores</option>';
@@ -370,12 +421,11 @@ async function cargarDatosGenerales() {
 
             if (estadoNorm !== 'cerrada') {
                 let limiteSLA = 48; 
-                if (t.prioridad === 'Crítica') limiteSLA = 4;
-                else if (t.prioridad === 'Alta') limiteSLA = 24;
+                if (t.prioridad && t.prioridad.includes('Crítica')) limiteSLA = 4;
+                else if (t.prioridad && t.prioridad.includes('Alta')) limiteSLA = 24;
                 
                 let umbralRiesgo = limiteSLA * 0.75; 
 
-                // ASIGNACIÓN MUTUAMENTE EXCLUYENTE
                 if (horasReales >= limiteSLA) { 
                     vencidos++; 
                     htmlSLA = `<span class="text-red-500 font-bold">${horasReales} hrs</span>`; 
@@ -387,7 +437,7 @@ async function cargarDatosGenerales() {
                     htmlSLA = `<span class="text-slate-600 font-medium">${horasReales} hrs</span>`; 
                 }
 
-                if (horasReales >= limiteSLA || t.prioridad === 'Crítica') { 
+                if (horasReales >= limiteSLA || (t.prioridad && t.prioridad.includes('Crítica'))) { 
                     rowClass = "bg-red-50 hover:bg-red-100 border-b border-red-100"; 
                     rowIcon = `<i class="fas fa-circle text-[8px] text-red-500 mr-2 animate-pulse"></i>`; 
                 } else if (horasReales >= umbralRiesgo) { 
@@ -398,20 +448,20 @@ async function cargarDatosGenerales() {
                 htmlSLA = `<span class="text-slate-600 font-bold">${horasReales} hrs</span>`; 
             }
 
-            if(estadoNorm === 'pendiente') { 
+            if (estadoNorm === 'pendiente') { 
                 colorEstado = 'bg-amber-50 text-amber-600 border border-amber-200'; 
                 botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium"><i class="fas fa-hourglass-half mr-1 text-slate-300"></i> Esperando al proveedor</span>`;
             } 
-            else if(estadoNorm === 'en atención' || estadoNorm === 'en atencion') { 
+            else if (estadoNorm === 'en atención' || estadoNorm === 'en atencion') { 
                 colorEstado = 'bg-blue-50 text-blue-600 border border-blue-200'; 
                 botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium"><i class="fas fa-tools mr-1 text-slate-300"></i> En manos del proveedor</span>`;
             } 
-            else if(estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') { 
+            else if (estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') { 
                 colorEstado = 'bg-purple-50 text-purple-600 font-bold'; 
                 botonAccion = `<button onclick="abrirModalValidacion('${t.ticket}')" class="bg-purple-100 hover:bg-purple-600 hover:text-white text-purple-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm"><i class="fas fa-clipboard-check mr-1"></i> Validar</button>`; 
-            } else if(estadoNorm === 'cerrada') { 
+            } else if (estadoNorm === 'cerrada') { 
                 colorEstado = 'bg-emerald-50 text-emerald-600 border border-emerald-200'; 
-                botonAccion = `<i class="fas fa-check text-emerald-200"></i>`;
+                botonAccion = `<i class="fas fa-check text-emerald-500"></i>`;
             }
             
             const estadoVisible = t.estado || 'Desconocido';
@@ -423,10 +473,26 @@ async function cargarDatosGenerales() {
         document.getElementById('kpi-proximos').textContent = enRiesgo; 
         document.getElementById('kpi-vencidos').textContent = vencidos;
         
-        if(!document.getElementById('dashboardModal').classList.contains('hidden')) actualizarDashboardUI();
+        if (!document.getElementById('dashboardModal').classList.contains('hidden')) actualizarDashboardUI();
     } catch (error) { 
         tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-red-400"><i class="fas fa-wifi mr-2"></i> Error de conexión</td></tr>'; 
     }
 }
 
-document.addEventListener('DOMContentLoaded', cargarDatosGenerales);
+document.addEventListener('DOMContentLoaded', () => {
+    const inputDesde = document.getElementById('filtroFechaDesde');
+    const inputHasta = document.getElementById('filtroFechaHasta');
+    const btnLimpiar = document.getElementById('btnLimpiarFechas');
+
+    if (inputDesde) inputDesde.addEventListener('change', actualizarDashboardUI);
+    if (inputHasta) inputHasta.addEventListener('change', actualizarDashboardUI);
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener('click', () => {
+            if (inputDesde) inputDesde.value = '';
+            if (inputHasta) inputHasta.value = '';
+            actualizarDashboardUI();
+        });
+    }
+
+    cargarDatosGenerales();
+});
