@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRANSALTISA | SGMAP - Confirmación</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; color: #334155; }
+    .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); max-width: 450px; text-align: center; border-top: 6px solid #0B336A; width: 90%; }
+    h1 { color: #0f172a; font-size: 22px; margin-top: 20px; margin-bottom: 10px; }
+    p { color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 30px; }
+    strong { color: #0B336A; }
+    .footer { font-size: 13px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div id="icono">⏳</div>
+    <h1 id="titulo">Procesando actualización...</h1>
+    <p id="detalle">Por favor, espere un momento mientras registramos su respuesta.</p>
+    <div class="footer">
+      TRANSALTISA | Sistema de Gestión de Mantenimiento (SGMAP)<br>
+      <strong>Ya puede cerrar esta pestaña de forma segura.</strong>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLkaLu2Fz9Mkl5vAzmuE_BvAe5wglx3T6NS8VUBa7VT9_0urt-6OxdNYN9vHIK6jyh/exec";
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get("action");
+    const ticket = params.get("ticket");
+
+    async function ejecutar() {
+      if (!action || !ticket) {
+        mostrar("Error de Validación", "El enlace es inválido o está incompleto.", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&ticket=${encodeURIComponent(ticket)}&formato=json`);
+        const data = await res.json();
+        mostrar(data.titulo, data.detalle, data.esError);
+      } catch (e) {
+        mostrar("Error de Conexión", "No se pudo conectar con el servidor. Intente nuevamente.", true);
+      }
+    }
+
+    function mostrar(titulo, detalle, esError) {
+      document.getElementById("card").style.borderTopColor = esError ? "#ef4444" : "#0B336A";
+      const color = esError ? "#ef4444" : "#10b981";
+      document.getElementById("icono").innerHTML = esError
+        ? `<svg style="width:60px;height:60px;color:${color};margin:auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+        : `<svg style="width:60px;height:60px;color:${color};margin:auto;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+      document.getElementById("titulo").textContent = titulo;
+      document.getElementById("detalle").innerHTML = detalle;
+    }
+
+    ejecutar();
+  </script>
+</body>
+</html>
