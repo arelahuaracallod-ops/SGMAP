@@ -380,7 +380,7 @@ function exportarPDF() {
     const chartContainer = document.getElementById('contenedorGraficos');
 
     controles.style.display = 'none'; btnCerrar.style.display = 'none';
-    elemento.classList.remove('h-[90vh]', 'overflow-y-auto', 'p-7', 'shadow-2xl');
+    elemento.classList.remove('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
     elemento.style.width = '1122px'; elemento.style.height = '760px'; elemento.style.padding = '1.25rem'; 
     
     if (chartContainer) chartContainer.classList.remove('min-h-[220px]');
@@ -404,7 +404,7 @@ function exportarPDF() {
         html2pdf().set(opt).from(elemento).save().then(() => {
             controles.style.display = 'flex'; btnCerrar.style.display = 'flex'; document.getElementById('pdfHeader').remove();
             elemento.style.width = ''; elemento.style.height = ''; elemento.style.padding = '';
-            elemento.classList.add('h-[90vh]', 'overflow-y-auto', 'p-7', 'shadow-2xl');
+            elemento.classList.add('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
             
             if (chartContainer) chartContainer.classList.add('min-h-[220px]');
             if (chartInstance) chartInstance.resize();
@@ -419,7 +419,7 @@ async function cargarDatosGenerales() {
     const selectProv = document.getElementById('proveedor');
     const filtroDash = document.getElementById('filtroDashboard');
     
-    tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-medium"><i class="fas fa-spinner fa-spin mr-2"></i> Sincronizando datos...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-medium"><i class="fas fa-spinner fa-spin mr-2"></i> Sincronizando datos...</td></tr>';
     try {
         const response = await fetch(APPS_SCRIPT_URL);
         const data = await response.json();
@@ -456,13 +456,13 @@ async function cargarDatosGenerales() {
 
                 if (horasReales >= limiteSLA) { 
                     vencidos++; 
-                    htmlSLA = `<span class="text-red-500 font-bold">${horasReales} hrs</span>`; 
+                    htmlSLA = `<span class="text-red-500 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
                 } else if (horasReales >= umbralRiesgo) { 
                     enRiesgo++; 
-                    htmlSLA = `<span class="text-amber-500 font-bold">${horasReales} hrs</span>`; 
+                    htmlSLA = `<span class="text-amber-500 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
                 } else { 
                     aTiempo++;
-                    htmlSLA = `<span class="text-slate-600 font-medium">${horasReales} hrs</span>`; 
+                    htmlSLA = `<span class="text-slate-600 font-medium whitespace-nowrap">${horasReales} hrs</span>`; 
                 }
 
                 if (horasReales >= limiteSLA || (t.prioridad && t.prioridad.includes('Crítica'))) { 
@@ -473,7 +473,7 @@ async function cargarDatosGenerales() {
                     rowIcon = `<i class="fas fa-exclamation-triangle text-[10px] text-amber-500 mr-2"></i>`; 
                 }
             } else { 
-                htmlSLA = `<span class="text-slate-600 font-bold">${horasReales} hrs</span>`; 
+                htmlSLA = `<span class="text-slate-600 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
             }
 
             if (estadoNorm === 'pendiente') { 
@@ -493,21 +493,17 @@ async function cargarDatosGenerales() {
             }
             
             const estadoVisible = t.estado || 'Desconocido';
-            const btnVerCorreo = `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Ver correo y detalle de solicitud" class="text-slate-400 hover:text-transaltisa-secondary bg-slate-100 hover:bg-blue-50 h-7 w-7 rounded-lg inline-flex items-center justify-center transition-colors flex-shrink-0"><i class="fas fa-envelope text-xs"></i></button>`;
+            const btnVerCorreo = `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Ver correo y detalle de solicitud" class="text-slate-500 hover:text-transaltisa-secondary bg-slate-100 hover:bg-blue-50 h-7 w-7 rounded-lg inline-flex items-center justify-center transition-colors"><i class="fas fa-envelope text-xs"></i></button>`;
 
             tbody.insertAdjacentHTML('beforeend', `
               <tr class="${rowClass}">
-                <td class="px-4 py-3.5 font-bold text-slate-800 whitespace-nowrap">${rowIcon}${t.ticket}</td>
-                <td class="px-4 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
-                <td class="px-4 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
-                <td class="px-4 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
-                <td class="px-4 py-3.5 whitespace-nowrap">${htmlSLA}</td>
-                <td class="px-4 py-3.5 text-center whitespace-nowrap">
-                  <div class="inline-flex items-center justify-center gap-2">
-                    ${btnVerCorreo}
-                    ${botonAccion}
-                  </div>
-                </td>
+                <td class="px-3.5 py-3.5 font-bold text-slate-800 whitespace-nowrap">${rowIcon}${t.ticket}</td>
+                <td class="px-3.5 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
+                <td class="px-3.5 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
+                <td class="px-3.5 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
+                <td class="px-3.5 py-3.5 whitespace-nowrap">${htmlSLA}</td>
+                <td class="px-2.5 py-3.5 text-center whitespace-nowrap">${btnVerCorreo}</td>
+                <td class="px-3.5 py-3.5 text-center whitespace-nowrap">${botonAccion}</td>
               </tr>
             `);
         });
@@ -518,7 +514,7 @@ async function cargarDatosGenerales() {
         
         if (!document.getElementById('dashboardModal').classList.contains('hidden')) actualizarDashboardUI();
     } catch (error) { 
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-red-400"><i class="fas fa-wifi mr-2"></i> Error de conexión</td></tr>'; 
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-red-400"><i class="fas fa-wifi mr-2"></i> Error de conexión</td></tr>'; 
     }
 }
 
@@ -536,20 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
             actualizarDashboardUI();
         });
     }
-
-    const detalleModal = document.getElementById('detalleCorreoModal');
-    if (detalleModal) {
-        detalleModal.addEventListener('click', (e) => {
-            if (e.target === detalleModal) cerrarModalDetalle();
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            cerrarModalDetalle();
-            cerrarModalValidacion();
-        }
-    });
 
     cargarDatosGenerales();
 });
