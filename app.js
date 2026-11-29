@@ -19,6 +19,34 @@ function cerrarModalValidacion() {
     ticketValidacionActual = '';
 }
 
+function abrirModalDetalle(ticketId) {
+    const t = ticketsData.find(item => item.ticket === ticketId);
+    if (!t) return;
+
+    document.getElementById('detTicket').textContent = t.ticket;
+    document.getElementById('detFecha').textContent = t.fecha ? new Date(t.fecha).toLocaleString('es-PE') : 'N/A';
+    document.getElementById('detProveedor').textContent = t.proveedor || 'N/A';
+    document.getElementById('detProyecto').textContent = t.proyecto || 'N/A';
+    document.getElementById('detUnidad').textContent = t.unidad || 'N/A';
+    document.getElementById('detPrioridadEstado').textContent = `${t.prioridad || 'Media'} • ${t.estado || 'Pendiente'}`;
+    document.getElementById('detAsunto').textContent = t.asunto || 'Sin asunto registrado';
+    document.getElementById('detIncidencia').textContent = t.incidencia || 'Sin detalle extendido registrado.';
+
+    const bloqueObs = document.getElementById('detBloqueObs');
+    if (t.observaciones && t.observaciones.trim() !== '') {
+        document.getElementById('detObservaciones').textContent = t.observaciones;
+        bloqueObs.classList.remove('hidden');
+    } else {
+        bloqueObs.classList.add('hidden');
+    }
+
+    document.getElementById('detalleCorreoModal').classList.remove('hidden');
+}
+
+function cerrarModalDetalle() {
+    document.getElementById('detalleCorreoModal').classList.add('hidden');
+}
+
 function abrirModalPass() {
     document.getElementById('adminPass').value = '';
     document.getElementById('passModal').classList.remove('hidden');
@@ -450,23 +478,38 @@ async function cargarDatosGenerales() {
 
             if (estadoNorm === 'pendiente') { 
                 colorEstado = 'bg-amber-50 text-amber-600 border border-amber-200'; 
-                botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium"><i class="fas fa-hourglass-half mr-1 text-slate-300"></i> Esperando al proveedor</span>`;
+                botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium whitespace-nowrap"><i class="fas fa-hourglass-half mr-1 text-slate-300"></i> Esperando al proveedor</span>`;
             } 
             else if (estadoNorm === 'en atención' || estadoNorm === 'en atencion') { 
                 colorEstado = 'bg-blue-50 text-blue-600 border border-blue-200'; 
-                botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium"><i class="fas fa-tools mr-1 text-slate-300"></i> En manos del proveedor</span>`;
+                botonAccion = `<span class="text-slate-400 text-[11px] italic font-medium whitespace-nowrap"><i class="fas fa-tools mr-1 text-slate-300"></i> En manos del proveedor</span>`;
             } 
             else if (estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') { 
-                colorEstado = 'bg-purple-50 text-purple-600 font-bold'; 
-                botonAccion = `<button onclick="abrirModalValidacion('${t.ticket}')" class="bg-purple-100 hover:bg-purple-600 hover:text-white text-purple-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm"><i class="fas fa-clipboard-check mr-1"></i> Validar</button>`; 
+                colorEstado = 'bg-purple-50 text-purple-600 border border-purple-200 font-bold'; 
+                botonAccion = `<button type="button" onclick="abrirModalValidacion('${t.ticket}')" class="bg-purple-100 hover:bg-purple-600 hover:text-white text-purple-700 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm whitespace-nowrap"><i class="fas fa-clipboard-check mr-1"></i> Validar</button>`; 
             } else if (estadoNorm === 'cerrada') { 
                 colorEstado = 'bg-emerald-50 text-emerald-600 border border-emerald-200'; 
                 botonAccion = `<i class="fas fa-check text-emerald-500"></i>`;
             }
             
             const estadoVisible = t.estado || 'Desconocido';
+            const btnVerCorreo = `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Ver correo y detalle de solicitud" class="text-slate-400 hover:text-transaltisa-secondary bg-slate-100 hover:bg-blue-50 h-7 w-7 rounded-lg inline-flex items-center justify-center transition-colors flex-shrink-0"><i class="fas fa-envelope text-xs"></i></button>`;
 
-            tbody.insertAdjacentHTML('beforeend', `<tr class="${rowClass}"><td class="px-6 py-4 font-bold text-slate-800">${rowIcon}${t.ticket}</td><td class="px-6 py-4 font-medium text-slate-500">${t.proveedor}</td><td class="px-6 py-4 font-bold text-slate-700 uppercase">${t.unidad}</td><td class="px-6 py-4"><span class="${colorEstado} py-1 px-3 rounded-full text-xs">${estadoVisible}</span></td><td class="px-6 py-4">${htmlSLA}</td><td class="px-6 py-4 text-center">${botonAccion}</td></tr>`);
+            tbody.insertAdjacentHTML('beforeend', `
+              <tr class="${rowClass}">
+                <td class="px-4 py-3.5 font-bold text-slate-800 whitespace-nowrap">${rowIcon}${t.ticket}</td>
+                <td class="px-4 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
+                <td class="px-4 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
+                <td class="px-4 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
+                <td class="px-4 py-3.5 whitespace-nowrap">${htmlSLA}</td>
+                <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center justify-center gap-2">
+                    ${btnVerCorreo}
+                    ${botonAccion}
+                  </div>
+                </td>
+              </tr>
+            `);
         });
         
         document.getElementById('kpi-abiertos').textContent = aTiempo; 
@@ -493,6 +536,20 @@ document.addEventListener('DOMContentLoaded', () => {
             actualizarDashboardUI();
         });
     }
+
+    const detalleModal = document.getElementById('detalleCorreoModal');
+    if (detalleModal) {
+        detalleModal.addEventListener('click', (e) => {
+            if (e.target === detalleModal) cerrarModalDetalle();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            cerrarModalDetalle();
+            cerrarModalValidacion();
+        }
+    });
 
     cargarDatosGenerales();
 });
