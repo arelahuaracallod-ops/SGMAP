@@ -148,12 +148,12 @@
                     <table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 bg-white/95 backdrop-blur-sm shadow-sm z-10">
                             <tr class="text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                                <th class="px-6 py-4">Ticket</th>
-                                <th class="px-6 py-4">Proveedor</th>
-                                <th class="px-6 py-4">Unidad</th>
-                                <th class="px-6 py-4">Estado</th>
-                                <th class="px-6 py-4">Tiempo</th>
-                                <th class="px-6 py-4 text-center">Acción</th>
+                                <th class="px-4 py-4">Ticket</th>
+                                <th class="px-4 py-4">Proveedor</th>
+                                <th class="px-4 py-4">Unidad</th>
+                                <th class="px-4 py-4">Estado</th>
+                                <th class="px-4 py-4">Tiempo</th>
+                                <th class="px-4 py-4 text-center">Acción</th>
                             </tr>
                         </thead>
                         <tbody id="tablaCuerpo" class="text-sm divide-y divide-slate-50">
@@ -168,15 +168,19 @@
     <!-- MODAL DASHBOARD CORPORATIVO -->
     <div id="dashboardModal" class="hidden fixed inset-0 bg-slate-900/70 z-[70] flex justify-center items-center backdrop-blur-sm p-4">
         <div id="dashboardContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl p-7 border-t-4 border-transaltisa-secondary relative flex flex-col h-[90vh] overflow-y-auto">
-            <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-5 gap-3 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3">
-                    <h2 class="text-xl font-bold text-slate-800"><i class="fas fa-chart-bar text-transaltisa-secondary mr-2"></i> Dashboard</h2>
+            <div class="flex flex-wrap xl:flex-nowrap justify-between items-center mb-5 gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-2.5 flex-shrink-0">
+                    <h2 class="text-lg font-bold text-slate-800 whitespace-nowrap">
+                        <i class="fas fa-chart-bar text-transaltisa-secondary mr-1.5"></i> Dashboard de Control
+                    </h2>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
-                    <select id="filtroDashboard" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
+
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 ml-auto">
+                    <select id="filtroDashboard" class="rounded-xl border-slate-200 bg-slate-50 border px-2.5 py-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
                         <option value="TODOS">Todos los Proveedores</option>
                     </select>
-                    <select id="filtroProyecto" class="rounded-xl border-slate-200 bg-slate-50 border p-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
+
+                    <select id="filtroProyecto" class="rounded-xl border-slate-200 bg-slate-50 border px-2.5 py-2 text-xs focus:ring-2 focus:ring-transaltisa-secondary outline-none font-semibold text-slate-700" onchange="actualizarDashboardUI()">
                         <option value="TODOS">Todos los Proyectos</option>
                         <option value="Transaltisa">Transaltisa</option>
                         <option value="Quellaveco">Quellaveco</option>
@@ -185,30 +189,33 @@
                         <option value="Flota Spot Arequipa">Flota Spot Arequipa</option>
                     </select>
 
-                    <!-- SELECTOR DE FECHAS (CALENDARIO) -->
-                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                    <!-- SELECTOR DE FECHAS COMPACTO -->
+                    <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
                         <label for="filtroFechaDesde" class="font-semibold text-slate-500">Desde:</label>
-                        <input type="date" id="filtroFechaDesde" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer">
+                        <input type="date" id="filtroFechaDesde" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer w-[112px]">
                         
-                        <span class="text-slate-300 mx-0.5">|</span>
+                        <span class="text-slate-300">|</span>
                         
                         <label for="filtroFechaHasta" class="font-semibold text-slate-500">Hasta:</label>
-                        <input type="date" id="filtroFechaHasta" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer">
+                        <input type="date" id="filtroFechaHasta" class="bg-transparent text-slate-700 font-semibold outline-none cursor-pointer w-[112px]">
                         
-                        <button type="button" id="btnLimpiarFechas" title="Ver todo el histórico" class="ml-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded-md transition-colors">
+                        <button type="button" id="btnLimpiarFechas" title="Ver todo el histórico" class="ml-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded-md transition-colors">
                             Todo
                         </button>
                     </div>
 
-                    <div id="botonesExportacion" class="flex gap-2 ml-auto xl:ml-0">
-                        <button type="button" onclick="exportarExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
-                            <i class="fas fa-file-excel"></i> Excel
+                    <!-- BOTONES SOLO ÍCONO (EXCEL Y PDF) -->
+                    <div id="botonesExportacion" class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="exportarExcel()" title="Exportar a Excel" class="bg-emerald-600 hover:bg-emerald-700 text-white h-9 w-9 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center">
+                            <i class="fas fa-file-excel"></i>
                         </button>
-                        <button type="button" onclick="exportarPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
-                            <i class="fas fa-file-pdf"></i> PDF
+                        <button type="button" onclick="exportarPDF()" title="Exportar a PDF" class="bg-red-600 hover:bg-red-700 text-white h-9 w-9 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center">
+                            <i class="fas fa-file-pdf"></i>
                         </button>
                     </div>
-                    <button type="button" id="btnCerrarDash" onclick="cerrarDashboard()" class="text-slate-400 hover:text-red-500 bg-slate-50 hover:bg-slate-100 h-9 w-9 rounded-full transition-colors flex justify-center items-center flex-shrink-0">
+
+                    <!-- BOTÓN CERRAR ALINEADO A LA DERECHA -->
+                    <button type="button" id="btnCerrarDash" onclick="cerrarDashboard()" title="Cerrar Dashboard" class="text-slate-400 hover:text-red-500 bg-slate-100 hover:bg-red-50 h-9 w-9 rounded-full transition-colors flex justify-center items-center flex-shrink-0 ml-1">
                         <i class="fas fa-times text-base"></i>
                     </button>
                 </div>
@@ -329,7 +336,8 @@
             </form>
         </div>
     </div>
-<!-- MODAL DETALLE DE SOLICITUD / CORREO ENVIADO -->
+
+    <!-- MODAL DETALLE DE SOLICITUD / CORREO ENVIADO -->
     <div id="detalleCorreoModal" class="hidden fixed inset-0 bg-slate-900/60 z-[70] flex justify-center items-center backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100">
             <div class="bg-transaltisa-primary text-white px-6 py-4 flex justify-between items-center">
