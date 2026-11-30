@@ -4,6 +4,74 @@ let fallaChartInstance = null;
 let ticketsData = []; 
 let proveedoresData = [];
 let ticketValidacionActual = '';
+let filtroTablaDashActual = 'TODOS';
+
+// --- REGLAS Y CÁLCULOS DE SLA ---
+function obtenerLimiteSLA(prioridad) {
+    const p = (prioridad || '').toLowerCase();
+    if (p.includes('crítica') || p.includes('critica')) return 4;
+    if (p.includes('alta')) return 24;
+    return 48; // Media por defecto
+}
+
+function obtenerInfoSLA(t) {
+    const estadoNorm = (t.estado || "").trim().toLowerCase();
+    const limite = obtenerLimiteSLA(t.prioridad);
+    const esCerradoOVerif = (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion');
+
+    let transcurrido = 0;
+    if (esCerradoOVerif) {
+        if (t.tiempo !== undefined && t.tiempo !== null && t.tiempo !== '') {
+            transcurrido = parseInt(t.tiempo.toString().replace(/\D/g, ''), 10) || 0;
+        }
+    } else {
+        const fechaInicio = new Date(t.fecha);
+        if (!isNaN(fechaInicio.getTime())) {
+            transcurrido = Math.max(0, Math.floor((new Date() - fechaInicio) / (1000 * 60 * 60)));
+        }
+    }
+
+    const diferencia = limite - transcurrido;
+    const vencido = diferencia < 0;
+    const enRiesgo = !esCerradoOVerif && !vencido && transcurrido >= (limite * 0.75);
+
+    let resumenTexto = '';
+    if (estadoNorm === 'cerrada') {
+        resumenTexto = vencido
+            ? `Cerrado en ${transcurrido}h · Fuera de plazo (+${Math.abs(diferencia)}h)`
+            : `Cerrado en ${transcurrido}h · En plazo`;
+    } else if (estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
+        resumenTexto = vencido
+            ? `Resuelto en ${transcurrido}h · Fuera de plazo (+${Math.abs(diferencia)}h)`
+            : `Resuelto en ${transcurrido}h · En plazo`;
+    } else if (vencido) {
+        resumenTexto = `${transcurrido}h / ${limite}h · Vencido +${Math.abs(diferencia)}h`;
+    } else {
+        resumenTexto = `${transcurrido}h / ${limite}h · Quedan ${diferencia}h`;
+    }
+
+    return { limite, transcurrido, diferencia, vencido, enRiesgo, esCerradoOVerif, resumenTexto };
+}
+
+function renderPildoraSLA(t) {
+    const p = (t.prioridad || 'Media').toLowerCase();
+    let etiqueta = 'Media · 48h';
+    let clases = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/80';
+
+    if (p.includes('crítica') || p.includes('critica')) {
+        etiqueta = 'Crítica · 4h';
+        clases = 'bg-red-100/90 text-red-700 border-red-200 hover:bg-red-200/80';
+    } else if (p.includes('alta')) {
+        etiqueta = 'Alta · 24h';
+        clases = 'bg-amber-100/90 text-amber-800 border-amber-200 hover:bg-amber-200/80';
+    }
+
+    return `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Clic para ver tiempo transcurrido y detalle SLA" class="${clases} border px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer">${etiqueta}</button>`;
+}
+
+function parseHoras(t) {
+    return obtenerInfoSLA(t).transcurrido;
+}
 
 // --- FUNCIONES DE MODALES ---
 function abrirModalValidacion(ticketId) {
@@ -23,14 +91,36 @@ function abrirModalDetalle(ticketId) {
     const t = ticketsData.find(item => item.ticket === ticketId);
     if (!t) return;
 
+    const sla = obtenerInfoSLA(t);
+
     document.getElementById('detTicket').textContent = t.ticket;
     document.getElementById('detFecha').textContent = t.fecha ? new Date(t.fecha).toLocaleString('es-PE') : 'N/A';
     document.getElementById('detProveedor').textContent = t.proveedor || 'N/A';
     document.getElementById('detProyecto').textContent = t.proyecto || 'N/A';
     document.getElementById('detUnidad').textContent = t.unidad || 'N/A';
-    document.getElementById('detPrioridadEstado').textContent = `${t.prioridad || 'Media'} • ${t.estado || 'Pendiente'}`;
+    document.getElementById('detPrioridadEstado').textContent = `${t.prioridad || 'Media'} (${sla.limite}h) • ${t.estado || 'Pendiente'}`;
     document.getElementById('detAsunto').textContent = t.asunto || 'Sin asunto registrado';
     document.getElementById('detIncidencia').textContent = t.incidencia || 'Sin detalle extendido registrado.';
+
+    // Bloque visual de SLA dentro del modal
+    const bloqueSla = document.getElementById('detBloqueSLA');
+    const resumenSla = document.getElementById('detSlaResumen');
+    const badgeSla = document.getElementById('detSlaBadge');
+
+    resumenSla.textContent = sla.resumenTexto;
+    if (sla.vencido) {
+        bloqueSla.className = 'rounded-xl p-3.5 border border-red-200 bg-red-50 text-red-900 flex items-center justify-between';
+        badgeSla.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap';
+        badgeSla.textContent = 'Vencido';
+    } else if (sla.enRiesgo) {
+        bloqueSla.className = 'rounded-xl p-3.5 border border-amber-200 bg-amber-50 text-amber-900 flex items-center justify-between';
+        badgeSla.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white whitespace-nowrap';
+        badgeSla.textContent = 'En Riesgo';
+    } else {
+        bloqueSla.className = 'rounded-xl p-3.5 border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-center justify-between';
+        badgeSla.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white whitespace-nowrap';
+        badgeSla.textContent = 'En Plazo';
+    }
 
     const bloqueObs = document.getElementById('detBloqueObs');
     if (t.observaciones && t.observaciones.trim() !== '') {
@@ -75,6 +165,20 @@ function abrirDashboard() {
 
 function cerrarDashboard() { 
     document.getElementById('dashboardModal').classList.add('hidden'); 
+}
+
+function cambiarFiltroTablaDash(estadoFiltro) {
+    filtroTablaDashActual = estadoFiltro;
+    ['TODOS', 'VENCIDAS', 'EN_PLAZO'].forEach(tab => {
+        const btn = document.getElementById(`tabDash-${tab}`);
+        if (!btn) return;
+        if (tab === estadoFiltro) {
+            btn.className = 'px-2.5 py-1 rounded-md bg-white text-transaltisa-primary shadow-sm transition-all';
+        } else {
+            btn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-all';
+        }
+    });
+    actualizarDashboardUI();
 }
 
 // --- BÚSQUEDA ---
@@ -183,21 +287,7 @@ if (ticketFormEl) {
     });
 }
 
-// --- CÁLCULOS Y LÓGICA DE DATOS ---
-function parseHoras(t) {
-    const estadoNorm = (t.estado || "").trim().toLowerCase();
-    
-    if (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
-        if (t.tiempo !== undefined && t.tiempo !== null && t.tiempo !== '') {
-            return parseInt(t.tiempo.toString().replace(/\D/g, ''), 10) || 0;
-        }
-        return 0; 
-    }
-    const fechaInicio = new Date(t.fecha);
-    if (isNaN(fechaInicio.getTime())) return 0;
-    return Math.max(0, Math.floor((new Date() - fechaInicio) / (1000 * 60 * 60)));
-}
-
+// --- FILTROS DE FECHA Y DATOS ---
 function filtrarPorRangoFechas(tickets) {
     const desdeVal = document.getElementById('filtroFechaDesde')?.value || '';
     const hastaVal = document.getElementById('filtroFechaHasta')?.value || '';
@@ -240,34 +330,83 @@ function actualizarDashboardUI() {
     const proveedorSel = document.getElementById('filtroDashboard')?.value || 'TODOS';
     const filtrados = obtenerDatosFiltrados();
     
-    let atenciones = 0, sumaHoras = 0, cumplidosSLA = 0, totalCerradosOSLA = 0;
+    let atenciones = 0, sumaHoras = 0, cumplidosSLA = 0, fueraPlazoCerrados = 0;
+    let abiertasTotal = 0, abiertasVencidas = 0, abiertasEnPlazo = 0;
     const fallasConteo = { 'GPS': 0, 'Cámaras': 0, 'Energía': 0, 'Otros': 0 };
     
+    const tbodyDash = document.getElementById('tablaDashboardSLA');
+    if (tbodyDash) tbodyDash.innerHTML = '';
+
+    let filasRenderizadas = 0;
+
     filtrados.forEach(t => {
         const textoBusqueda = ((t.asunto || "") + " " + (t.incidencia || "")).toLowerCase();
-        const estadoNorm = (t.estado || "").trim().toLowerCase();
+        const sla = obtenerInfoSLA(t);
         
         if (textoBusqueda.includes('gps') || textoBusqueda.includes('satelital')) fallasConteo['GPS']++;
         else if (textoBusqueda.includes('camara') || textoBusqueda.includes('cámara') || textoBusqueda.includes('video')) fallasConteo['Cámaras']++;
         else if (textoBusqueda.includes('energia') || textoBusqueda.includes('energía') || textoBusqueda.includes('bateria') || textoBusqueda.includes('corriente')) fallasConteo['Energía']++;
         else fallasConteo['Otros']++;
 
-        if (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion') {
+        if (sla.esCerradoOVerif) {
             atenciones++;
-            const h = parseHoras(t);
-            sumaHoras += h;
-            totalCerradosOSLA++;
-            let limiteSLA = 48;
-            if (t.prioridad && t.prioridad.includes('Crítica')) limiteSLA = 4;
-            else if (t.prioridad && t.prioridad.includes('Alta')) limiteSLA = 24;
-            if (h <= limiteSLA) cumplidosSLA++;
+            sumaHoras += sla.transcurrido;
+            if (!sla.vencido) cumplidosSLA++;
+            else fueraPlazoCerrados++;
+        } else {
+            abiertasTotal++;
+            if (sla.vencido) abiertasVencidas++;
+            else abiertasEnPlazo++;
+        }
+
+        // Aplicar pestaña de filtro de la tabla inferior
+        const pasaFiltroTab =
+            filtroTablaDashActual === 'TODOS' ||
+            (filtroTablaDashActual === 'VENCIDAS' && sla.vencido) ||
+            (filtroTablaDashActual === 'EN_PLAZO' && !sla.vencido);
+
+        if (tbodyDash && pasaFiltroTab) {
+            filasRenderizadas++;
+            const fechaCorta = t.fecha ? new Date(t.fecha).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A';
+            let balanceHtml = '';
+
+            if (sla.esCerradoOVerif) {
+                balanceHtml = sla.vencido
+                    ? `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Fuera de plazo (+${Math.abs(sla.diferencia)}h)</span>`
+                    : `<span class="text-emerald-600 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full">Cumplió SLA</span>`;
+            } else if (sla.vencido) {
+                balanceHtml = `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Vencido +${Math.abs(sla.diferencia)}h</span>`;
+            } else if (sla.enRiesgo) {
+                balanceHtml = `<span class="text-amber-600 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full">En riesgo · Quedan ${sla.diferencia}h</span>`;
+            } else {
+                balanceHtml = `<span class="text-blue-600 font-semibold bg-blue-50 px-2.5 py-0.5 rounded-full">Quedan ${sla.diferencia}h</span>`;
+            }
+
+            tbodyDash.insertAdjacentHTML('beforeend', `
+                <tr class="hover:bg-slate-50 cursor-pointer" onclick="abrirModalDetalle('${t.ticket}')">
+                    <td class="px-3.5 py-2 font-bold text-transaltisa-secondary whitespace-nowrap">${t.ticket}</td>
+                    <td class="px-3.5 py-2 text-slate-500 whitespace-nowrap">${fechaCorta}</td>
+                    <td class="px-3.5 py-2 whitespace-nowrap"><span class="font-semibold text-slate-700">${t.proveedor}</span> · <span class="uppercase font-bold text-slate-600">${t.unidad}</span></td>
+                    <td class="px-3.5 py-2 font-semibold text-slate-600 whitespace-nowrap">${t.prioridad || 'Media'} (${sla.limite}h)</td>
+                    <td class="px-3.5 py-2 font-semibold text-slate-600 whitespace-nowrap">${t.estado}</td>
+                    <td class="px-3.5 py-2 font-bold ${sla.vencido ? 'text-red-600' : 'text-slate-700'} whitespace-nowrap">${sla.transcurrido} hrs</td>
+                    <td class="px-3.5 py-2 whitespace-nowrap">${balanceHtml}</td>
+                </tr>
+            `);
         }
     });
 
+    if (tbodyDash && filasRenderizadas === 0) {
+        tbodyDash.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No hay solicitudes que coincidan con este filtro.</td></tr>`;
+    }
+
     document.getElementById('dash-total').textContent = filtrados.length;
     document.getElementById('dash-atenciones').textContent = atenciones;
-    document.getElementById('dash-tiempo').textContent = atenciones > 0 ? Math.round(sumaHoras / atenciones) + ' hrs' : '0 hrs';
-    document.getElementById('dash-sla').textContent = totalCerradosOSLA > 0 ? Math.round((cumplidosSLA / totalCerradosOSLA) * 100) + '%' : '100%';
+    document.getElementById('dash-sub-atenciones').textContent = `${cumplidosSLA} en plazo / ${fueraPlazoCerrados} fuera de plazo`;
+    document.getElementById('dash-abiertas').textContent = abiertasTotal;
+    document.getElementById('dash-sub-abiertas').textContent = `${abiertasVencidas} vencidas / ${abiertasEnPlazo} en plazo`;
+    document.getElementById('dash-tiempo').textContent = atenciones > 0 ? `Prom. resolución: ${Math.round(sumaHoras / atenciones)} hrs` : 'Prom. resolución: 0 hrs';
+    document.getElementById('dash-sla').textContent = atenciones > 0 ? Math.round((cumplidosSLA / atenciones) * 100) + '%' : '100%';
 
     const ctx = document.getElementById('proveedorChart').getContext('2d');
     const ctxFalla = document.getElementById('fallaChart').getContext('2d');
@@ -302,7 +441,7 @@ function actualizarDashboardUI() {
             data: {
                 labels: filtrados.map(t => t.ticket),
                 datasets: [{ 
-                    label: 'Horas (Acumuladas)', 
+                    label: 'Horas Transcurridas', 
                     data: filtrados.map(t => parseHoras(t)), 
                     backgroundColor: filtrados.map(t => {
                         const st = (t.estado || "").trim().toLowerCase();
@@ -353,17 +492,20 @@ function exportarExcel() {
         ["MÉTRICAS DE RENDIMIENTO"],
         ["Total Solicitudes:", document.getElementById('dash-total').textContent],
         ["Atenciones Finalizadas:", document.getElementById('dash-atenciones').textContent],
-        ["Tiempo Promedio (hrs):", document.getElementById('dash-tiempo').textContent],
-        ["Efectividad:", document.getElementById('dash-sla').textContent],
+        ["Abiertas en Curso:", document.getElementById('dash-abiertas').textContent],
+        ["Efectividad SLA:", document.getElementById('dash-sla').textContent],
         [],
         ["DETALLE DE ATENCIONES POR PROVEEDOR"]
     ];
 
     const filtrados = obtenerDatosFiltrados();
-    const tableHeaders = ["Ticket ID", "Fecha y Hora", "Proveedor", "Proyecto", "Unidad", "Prioridad", "Estado", "Horas Consumidas", "Asunto", "Detalle de Falla"];
-    const tableRows = filtrados.map(t => [
-        t.ticket, t.fecha, t.proveedor, t.proyecto || "N/A", t.unidad, t.prioridad, t.estado, parseHoras(t), t.asunto || "N/A", t.incidencia || "N/A"
-    ]);
+    const tableHeaders = ["Ticket ID", "Fecha y Hora", "Proveedor", "Proyecto", "Unidad", "Prioridad", "Plazo SLA (hrs)", "Estado", "Horas Transcurridas", "Cumplimiento SLA", "Asunto", "Detalle de Falla"];
+    const tableRows = filtrados.map(t => {
+        const sla = obtenerInfoSLA(t);
+        return [
+            t.ticket, t.fecha, t.proveedor, t.proyecto || "N/A", t.unidad, t.prioridad, sla.limite, t.estado, sla.transcurrido, sla.vencido ? "Vencido / Fuera de plazo" : "En plazo", t.asunto || "N/A", t.incidencia || "N/A"
+        ];
+    });
 
     const finalData = kpiData.concat([tableHeaders]).concat(tableRows);
 
@@ -376,14 +518,21 @@ function exportarExcel() {
 function exportarPDF() {
     const controles = document.getElementById('botonesExportacion');
     const btnCerrar = document.getElementById('btnCerrarDash');
+    const bloqueTabla = document.getElementById('bloqueTablaDash');
     const elemento = document.getElementById('dashboardContent');
     const chartContainer = document.getElementById('contenedorGraficos');
 
-    controles.style.display = 'none'; btnCerrar.style.display = 'none';
+    controles.style.display = 'none';
+    btnCerrar.style.display = 'none';
+    if (bloqueTabla) bloqueTabla.style.display = 'none';
+
     elemento.classList.remove('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
     elemento.style.width = '1122px'; elemento.style.height = '760px'; elemento.style.padding = '1.25rem'; 
     
-    if (chartContainer) chartContainer.classList.remove('min-h-[220px]');
+    if (chartContainer) {
+        chartContainer.classList.remove('min-h-[210px]', 'max-h-[240px]');
+        chartContainer.style.height = '440px';
+    }
 
     const divEncabezado = document.createElement('div');
     divEncabezado.id = "pdfHeader";
@@ -402,11 +551,17 @@ function exportarPDF() {
 
     setTimeout(() => {
         html2pdf().set(opt).from(elemento).save().then(() => {
-            controles.style.display = 'flex'; btnCerrar.style.display = 'flex'; document.getElementById('pdfHeader').remove();
+            controles.style.display = 'flex';
+            btnCerrar.style.display = 'flex';
+            if (bloqueTabla) bloqueTabla.style.display = 'flex';
+            document.getElementById('pdfHeader').remove();
             elemento.style.width = ''; elemento.style.height = ''; elemento.style.padding = '';
             elemento.classList.add('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
             
-            if (chartContainer) chartContainer.classList.add('min-h-[220px]');
+            if (chartContainer) {
+                chartContainer.style.height = '';
+                chartContainer.classList.add('min-h-[210px]', 'max-h-[240px]');
+            }
             if (chartInstance) chartInstance.resize();
             if (fallaChartInstance) fallaChartInstance.resize();
         });
@@ -442,38 +597,23 @@ async function cargarDatosGenerales() {
         
         ticketsData.forEach(t => { 
             const estadoNorm = (t.estado || "").trim().toLowerCase();
-            let colorEstado = 'bg-slate-100 text-slate-600', htmlSLA = '', botonAccion = '';
+            let colorEstado = 'bg-slate-100 text-slate-600', botonAccion = '';
             let rowClass = "hover:bg-slate-50 transition-colors border-b border-slate-50", rowIcon = "";
 
-            const horasReales = parseHoras(t); 
+            const sla = obtenerInfoSLA(t);
 
             if (estadoNorm !== 'cerrada') {
-                let limiteSLA = 48; 
-                if (t.prioridad && t.prioridad.includes('Crítica')) limiteSLA = 4;
-                else if (t.prioridad && t.prioridad.includes('Alta')) limiteSLA = 24;
-                
-                let umbralRiesgo = limiteSLA * 0.75; 
+                if (sla.vencido) vencidos++;
+                else if (sla.enRiesgo) enRiesgo++;
+                else aTiempo++;
 
-                if (horasReales >= limiteSLA) { 
-                    vencidos++; 
-                    htmlSLA = `<span class="text-red-500 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
-                } else if (horasReales >= umbralRiesgo) { 
-                    enRiesgo++; 
-                    htmlSLA = `<span class="text-amber-500 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
-                } else { 
-                    aTiempo++;
-                    htmlSLA = `<span class="text-slate-600 font-medium whitespace-nowrap">${horasReales} hrs</span>`; 
-                }
-
-                if (horasReales >= limiteSLA || (t.prioridad && t.prioridad.includes('Crítica'))) { 
-                    rowClass = "bg-red-50 hover:bg-red-100 border-b border-red-100"; 
+                if (sla.vencido || (t.prioridad && t.prioridad.includes('Crítica'))) { 
+                    rowClass = "bg-red-50/70 hover:bg-red-100/70 border-b border-red-100"; 
                     rowIcon = `<i class="fas fa-circle text-[8px] text-red-500 mr-2 animate-pulse"></i>`; 
-                } else if (horasReales >= umbralRiesgo) { 
-                    rowClass = "bg-amber-50/50 hover:bg-amber-100 border-b border-amber-100"; 
+                } else if (sla.enRiesgo) { 
+                    rowClass = "bg-amber-50/50 hover:bg-amber-100/60 border-b border-amber-100"; 
                     rowIcon = `<i class="fas fa-exclamation-triangle text-[10px] text-amber-500 mr-2"></i>`; 
                 }
-            } else { 
-                htmlSLA = `<span class="text-slate-600 font-bold whitespace-nowrap">${horasReales} hrs</span>`; 
             }
 
             if (estadoNorm === 'pendiente') { 
@@ -501,7 +641,7 @@ async function cargarDatosGenerales() {
                 <td class="px-3.5 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
                 <td class="px-3.5 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
                 <td class="px-3.5 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
-                <td class="px-3.5 py-3.5 whitespace-nowrap">${htmlSLA}</td>
+                <td class="px-3.5 py-3.5 text-center whitespace-nowrap">${renderPildoraSLA(t)}</td>
                 <td class="px-2.5 py-3.5 text-center whitespace-nowrap">${btnVerCorreo}</td>
                 <td class="px-3.5 py-3.5 text-center whitespace-nowrap">${botonAccion}</td>
               </tr>
