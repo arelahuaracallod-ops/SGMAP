@@ -6,12 +6,68 @@ let proveedoresData = [];
 let ticketValidacionActual = '';
 let filtroTablaDashActual = 'TODOS';
 
+// Variables temporales para imagen de evidencia (solo para el correo)
+let imagenTicketBase64 = null;
+let imagenTicketNombre = '';
+let imagenTicketTipo = '';
+
+// --- MANEJO DE IMAGEN TEMPORAL ---
+function limpiarImagenTicket() {
+    imagenTicketBase64 = null;
+    imagenTicketNombre = '';
+    imagenTicketTipo = '';
+    const inputImg = document.getElementById('imagenEvidencia');
+    if (inputImg) inputImg.value = '';
+    document.getElementById('previewImagenContainer')?.classList.add('hidden');
+    document.getElementById('placeholderImagen')?.classList.remove('hidden');
+}
+
+function procesarArchivoImagen(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+            const maxDim = 1200;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                    height = Math.round((height * maxDim) / width);
+                    width = maxDim;
+                } else {
+                    width = Math.round((width * maxDim) / height);
+                    height = maxDim;
+                }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            imagenTicketBase64 = dataUrl.split(',')[1];
+            imagenTicketTipo = 'image/jpeg';
+            imagenTicketNombre = (file.name ? file.name.replace(/\.[^/.]+$/, '') : 'evidencia') + '.jpg';
+
+            const previewImg = document.getElementById('previewImagen');
+            if (previewImg) previewImg.src = dataUrl;
+            document.getElementById('placeholderImagen')?.classList.add('hidden');
+            document.getElementById('previewImagenContainer')?.classList.remove('hidden');
+        };
+        img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
 // --- REGLAS Y CÁLCULOS DE PLAZO ---
 function obtenerLimitePlazo(prioridad) {
     const p = (prioridad || '').toLowerCase();
     if (p.includes('crítica') || p.includes('critica')) return 4;
     if (p.includes('alta')) return 24;
-    return 48; // Media por defecto
+    return 48;
 }
 
 function obtenerInfoPlazo(t) {
@@ -281,7 +337,7 @@ const ticketFormEl = document.getElementById('ticketForm');
 if (ticketFormEl) {
     ticketFormEl.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = ticketFormEl.querySelector('button');
+        const btn = ticketFormEl.querySelector('button[type="submit"]');
         const msg = document.getElementById('statusMsg');
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...'; btn.disabled = true;
         try {
@@ -294,17 +350,40 @@ if (ticketFormEl) {
                     unidad: document.getElementById('unidad').value.toUpperCase().trim(), 
                     prioridad: document.getElementById('prioridad').value, 
                     asunto: document.getElementById('asunto').value.trim(), 
-                    incidencia: document.getElementById('incidencia').value.trim() 
+                    incidencia: document.getElementById('incidencia').value.trim(),
+                    imagenBase64: imagenTicketBase64,
+                    imagenNombre: imagenTicketNombre,
+                    imagenTipo: imagenTicketTipo
                 }) 
             });
             msg.textContent = "¡Ticket Desplegado!"; msg.className = "text-sm text-center font-bold mt-3 text-green-500 block";
             ticketFormEl.reset();
+            limpiarImagenTicket();
             setTimeout(cargarDatosGenerales, 1500);
         } catch (error) { 
             msg.textContent = "Error de red"; msg.className = "text-sm text-center font-bold mt-3 text-red-500 block"; 
         } finally { 
             btn.innerHTML = '<i class="fas fa-paper-plane"></i> Desplegar Ticket'; btn.disabled = false; 
             setTimeout(() => msg.classList.add('hidden'), 5000); 
+        }
+    });
+
+    // Adjuntar imagen por selector o pegando captura (Ctrl+V)
+    document.getElementById('imagenEvidencia')?.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+            procesarArchivoImagen(e.target.files[0]);
+        }
+    });
+
+    ticketFormEl.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.startsWith('image/')) {
+                const file = items[i].getAsFile();
+                procesarArchivoImagen(file);
+                break;
+            }
         }
     });
 }
@@ -542,7 +621,6 @@ function exportarPDF() {
     const periodo = obtenerTextoPeriodoSeleccionado();
     const filtrados = obtenerDatosFiltrados();
 
-    // Capturar gráficos actuales como imágenes nítidas sin deformar el modal visible
     const imgBarras = document.getElementById('proveedorChart').toDataURL('image/png', 1.0);
     const imgDona = document.getElementById('fallaChart').toDataURL('image/png', 1.0);
 
@@ -575,7 +653,6 @@ function exportarPDF() {
         `;
     }).join('');
 
-    // Contenedor oculto fuera de pantalla (evita sobresaltos visuales)
     const contenedorPDF = document.createElement('div');
     contenedorPDF.style.position = 'fixed';
     contenedorPDF.style.left = '-9999px';
@@ -667,6 +744,7 @@ function exportarPDF() {
         contenedorPDF.remove();
     });
 }
+
 // --- CARGA DE DATOS INICIAL ---
 async function cargarDatosGenerales() {
     const tbody = document.getElementById('tablaCuerpo');
