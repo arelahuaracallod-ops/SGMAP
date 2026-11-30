@@ -654,9 +654,10 @@ function exportarPDF() {
     }).join('');
 
     const contenedorPDF = document.createElement('div');
-    contenedorPDF.style.position = 'fixed';
-    contenedorPDF.style.left = '-9999px';
+    contenedorPDF.style.position = 'absolute';
+    contenedorPDF.style.left = '0';
     contenedorPDF.style.top = '0';
+    contenedorPDF.style.zIndex = '-1';
     contenedorPDF.style.width = '1060px';
     contenedorPDF.style.background = '#ffffff';
     contenedorPDF.style.padding = '24px';
@@ -734,14 +735,16 @@ function exportarPDF() {
         margin: 0.25,
         filename: `SGMAP_Reporte_Control_${prov}_${new Date().toISOString().slice(0, 10)}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
     };
 
-    html2pdf().set(opt).from(contenedorPDF).save().then(() => {
-        contenedorPDF.remove();
-    }).catch(() => {
-        contenedorPDF.remove();
+    requestAnimationFrame(() => {
+        html2pdf().set(opt).from(contenedorPDF).save().then(() => {
+            contenedorPDF.remove();
+        }).catch(() => {
+            contenedorPDF.remove();
+        });
     });
 }
 
