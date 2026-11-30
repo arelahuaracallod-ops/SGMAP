@@ -615,7 +615,7 @@ function exportarExcel() {
     XLSX.writeFile(wb, `SGMAP_Reporte_${prov}_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
-function exportarPDF() {
+async function exportarPDF() {
     const prov = document.getElementById('filtroDashboard')?.value || 'TODOS';
     const proy = document.getElementById('filtroProyecto')?.value || 'TODOS';
     const periodo = obtenerTextoPeriodoSeleccionado();
@@ -653,15 +653,18 @@ function exportarPDF() {
         `;
     }).join('');
 
+    // Telón visual para evitar parpadeos mientras html2canvas captura el DOM en flujo normal
+    const telon = document.createElement('div');
+    telon.setAttribute('data-html2canvas-ignore', 'true');
+    telon.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);';
+    telon.innerHTML = '<div style="background:#fff;padding:14px 24px;border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;color:#0B336A;box-shadow:0 10px 25px rgba(0,0,0,0.2);">Generando reporte PDF...</div>';
+
+    // Contenedor en flujo normal en (0,0) visible para html2canvas
+    const wrapperPDF = document.createElement('div');
+    wrapperPDF.style.cssText = 'position:absolute;left:0;top:0;width:1060px;background:#ffffff;z-index:99998;';
+
     const contenedorPDF = document.createElement('div');
-    contenedorPDF.style.position = 'absolute';
-    contenedorPDF.style.left = '0';
-    contenedorPDF.style.top = '0';
-    contenedorPDF.style.zIndex = '-1';
-    contenedorPDF.style.width = '1060px';
-    contenedorPDF.style.background = '#ffffff';
-    contenedorPDF.style.padding = '24px';
-    contenedorPDF.style.fontFamily = 'Inter, sans-serif';
+    contenedorPDF.style.cssText = 'width:1060px;background:#ffffff;padding:24px;font-family:Inter,sans-serif;box-sizing:border-box;';
 
     contenedorPDF.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #0B336A; padding-bottom: 12px; margin-bottom: 16px;">
@@ -700,11 +703,11 @@ function exportarPDF() {
         <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
                 <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Comportamiento de Atenciones</div>
-                <img src="${imgBarras}" style="width:100%; height:190px; object-fit:contain;" />
+                <img class="pdf-chart-img" src="${imgBarras}" style="width:100%; height:190px; object-fit:contain; display:block; margin:0 auto;" />
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
                 <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Incidencias Recurrentes</div>
-                <img src="${imgDona}" style="width:100%; height:190px; object-fit:contain;" />
+                <img class="pdf-chart-img" src="${imgDona}" style="width:100%; height:190px; object-fit:contain; display:block; margin:0 auto;" />
             </div>
         </div>
 
@@ -729,23 +732,28 @@ function exportarPDF() {
         </div>
     `;
 
-    document.body.appendChild(contenedorPDF);
+    wrapperPDF.appendChild(contenedorPDF);
+    document.body.appendChild(wrapperPDF);
+    document.body.appendChild(telon);
+
+    // Esperar a que las imágenes de las gráficas terminen de decodificarse
+    const imgs = Array.from(contenedorPDF.querySelectorAll('.pdf-chart-img'));
+    await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
 
     const opt = {
         margin: 0.25,
         filename: `SGMAP_Reporte_Control_${prov}_${new Date().toISOString().slice(0, 10)}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1060 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
     };
 
-    requestAnimationFrame(() => {
-        html2pdf().set(opt).from(contenedorPDF).save().then(() => {
-            contenedorPDF.remove();
-        }).catch(() => {
-            contenedorPDF.remove();
-        });
-    });
+    try {
+        await html2pdf().set(opt).from(contenedorPDF).save();
+    } finally {
+        wrapperPDF.remove();
+        telon.remove();
+    }
 }
 
 // --- CARGA DE DATOS INICIAL ---
