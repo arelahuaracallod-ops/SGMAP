@@ -96,6 +96,24 @@
                         <label for="incidencia" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Detalle Extendido</label>
                         <textarea id="incidencia" rows="3" placeholder="Descripción clara del problema..." class="w-full rounded-xl border-slate-200 bg-slate-50 border p-3 text-sm focus:bg-white focus:ring-2 focus:ring-transaltisa-secondary/50 outline-none transition-all resize-none" required></textarea>
                     </div>
+                    <div>
+                        <label for="imagenEvidencia" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                            Evidencia Visual <span class="text-slate-400 font-normal lowercase">(opcional · solo para el correo)</span>
+                        </label>
+                        <div id="dropzoneImagen" class="relative border-2 border-dashed border-slate-200 hover:border-transaltisa-secondary/60 rounded-xl p-3 bg-slate-50/70 transition-all text-center cursor-pointer" onclick="document.getElementById('imagenEvidencia').click()">
+                            <input type="file" id="imagenEvidencia" accept="image/*" class="hidden">
+                            <div id="placeholderImagen" class="flex items-center justify-center gap-2 text-xs text-slate-500 py-1">
+                                <i class="fas fa-camera text-transaltisa-secondary text-sm"></i>
+                                <span>Adjuntar imagen o pegar captura (<strong>Ctrl+V</strong>)</span>
+                            </div>
+                            <div id="previewImagenContainer" class="hidden relative">
+                                <img id="previewImagen" src="" alt="Vista previa" class="max-h-32 mx-auto rounded-lg shadow-sm object-contain">
+                                <button type="button" onclick="event.stopPropagation(); limpiarImagenTicket();" title="Quitar imagen" class="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white h-6 w-6 rounded-full text-xs flex items-center justify-center shadow">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                     <button type="submit" class="w-full bg-gradient-to-r from-transaltisa-primary to-transaltisa-secondary hover:shadow-lg hover:-translate-y-0.5 text-white font-semibold py-3.5 px-4 rounded-xl transition-all flex justify-center items-center gap-2">
                         <i class="fas fa-paper-plane"></i> Desplegar Ticket
                     </button>
