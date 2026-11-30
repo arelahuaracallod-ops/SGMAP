@@ -537,48 +537,136 @@ function exportarExcel() {
 }
 
 function exportarPDF() {
-    const controles = document.getElementById('botonesExportacion');
-    const btnCerrar = document.getElementById('btnCerrarDash');
-    const bloqueTabla = document.getElementById('bloqueTablaDash');
-    const elemento = document.getElementById('dashboardContent');
+    const prov = document.getElementById('filtroDashboard')?.value || 'TODOS';
+    const proy = document.getElementById('filtroProyecto')?.value || 'TODOS';
+    const periodo = obtenerTextoPeriodoSeleccionado();
+    const filtrados = obtenerDatosFiltrados();
 
-    controles.style.display = 'none';
-    btnCerrar.style.display = 'none';
-    if (bloqueTabla) bloqueTabla.style.display = 'none';
+    // Capturar gráficos actuales como imágenes nítidas sin deformar el modal visible
+    const imgBarras = document.getElementById('proveedorChart').toDataURL('image/png', 1.0);
+    const imgDona = document.getElementById('fallaChart').toDataURL('image/png', 1.0);
 
-    elemento.classList.remove('max-h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
-    elemento.style.width = '1122px'; elemento.style.height = '760px'; elemento.style.padding = '1.25rem'; 
+    const kpiTotal = document.getElementById('dash-total').textContent;
+    const kpiAtenciones = document.getElementById('dash-atenciones').textContent;
+    const subAtenciones = document.getElementById('dash-sub-atenciones').textContent;
+    const kpiAbiertas = document.getElementById('dash-abiertas').textContent;
+    const subAbiertas = document.getElementById('dash-sub-abiertas').textContent;
+    const kpiCumplimiento = document.getElementById('dash-sla').textContent;
+    const subTiempo = document.getElementById('dash-tiempo').textContent;
 
-    const divEncabezado = document.createElement('div');
-    divEncabezado.id = "pdfHeader";
-    divEncabezado.innerHTML = `
-        <div style="text-align:center; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 15px;">
-            <h1 style="color:#0B336A; font-family: sans-serif; font-size: 24px; font-weight: 800; margin:0;">TRANSALTISA | SGMAP - REPORTE EJECUTIVO DE CONTROL</h1>
-            <p style="color:#64748b; font-size: 12px; margin-top:5px;">Periodo: ${obtenerTextoPeriodoSeleccionado()} | Generado el: ${new Date().toLocaleString()}</p>
+    const filasHtml = filtrados.map(t => {
+        const info = obtenerInfoPlazo(t);
+        const fechaCorta = t.fecha ? new Date(t.fecha).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A';
+        const colorEstado = info.vencido ? '#dc2626' : (info.enRiesgo ? '#d97706' : '#059669');
+        const textoBalance = info.esCerradoOVerif
+            ? (info.vencido ? `Fuera de plazo (+${Math.abs(info.diferencia)}h)` : 'En plazo')
+            : (info.vencido ? `Vencido +${Math.abs(info.diferencia)}h` : `Quedan ${info.diferencia}h`);
+
+        return `
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 6px 8px; font-weight: 700; color: #0B336A;">${t.ticket}</td>
+                <td style="padding: 6px 8px; color: #475569;">${fechaCorta}</td>
+                <td style="padding: 6px 8px; color: #1e293b;"><strong>${t.proveedor}</strong> · ${t.unidad}</td>
+                <td style="padding: 6px 8px; color: #334155;">${t.prioridad || 'Media'} (${info.limite}h)</td>
+                <td style="padding: 6px 8px; color: #334155;">${t.estado}</td>
+                <td style="padding: 6px 8px; font-weight: 700; color: ${info.vencido ? '#dc2626' : '#1e293b'};">${info.transcurrido} hrs</td>
+                <td style="padding: 6px 8px; font-weight: 700; color: ${colorEstado};">${textoBalance}</td>
+            </tr>
+        `;
+    }).join('');
+
+    // Contenedor oculto fuera de pantalla (evita sobresaltos visuales)
+    const contenedorPDF = document.createElement('div');
+    contenedorPDF.style.position = 'fixed';
+    contenedorPDF.style.left = '-9999px';
+    contenedorPDF.style.top = '0';
+    contenedorPDF.style.width = '1060px';
+    contenedorPDF.style.background = '#ffffff';
+    contenedorPDF.style.padding = '24px';
+    contenedorPDF.style.fontFamily = 'Inter, sans-serif';
+
+    contenedorPDF.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #0B336A; padding-bottom: 12px; margin-bottom: 16px;">
+            <div>
+                <h1 style="color:#0B336A; font-size: 20px; font-weight: 800; margin:0;">TRANSALTISA | SGMAP — REPORTE DE CONTROL</h1>
+                <p style="color:#64748b; font-size: 11px; margin: 4px 0 0 0;">Proveedor: <strong>${prov}</strong> | Proyecto: <strong>${proy}</strong> | Periodo: <strong>${periodo}</strong></p>
+            </div>
+            <div style="text-align:right; color:#64748b; font-size: 10px;">
+                Emitido el:<br><strong>${new Date().toLocaleString('es-PE')}</strong>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+                <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Solicitudes</div>
+                <div style="font-size:22px; font-weight:800; color:#1e293b; margin:2px 0;">${kpiTotal}</div>
+                <div style="font-size:9px; color:#94a3b8;">En el periodo filtrado</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+                <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Finalizadas / Verif.</div>
+                <div style="font-size:22px; font-weight:800; color:#059669; margin:2px 0;">${kpiAtenciones}</div>
+                <div style="font-size:9px; color:#64748b;">${subAtenciones}</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+                <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Abiertas en Curso</div>
+                <div style="font-size:22px; font-weight:800; color:#d97706; margin:2px 0;">${kpiAbiertas}</div>
+                <div style="font-size:9px; color:#64748b;">${subAbiertas}</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+                <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">% Cumplimiento</div>
+                <div style="font-size:22px; font-weight:800; color:#7c3aed; margin:2px 0;">${kpiCumplimiento}</div>
+                <div style="font-size:9px; color:#64748b;">${subTiempo}</div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
+                <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Comportamiento de Atenciones</div>
+                <img src="${imgBarras}" style="width:100%; height:190px; object-fit:contain;" />
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
+                <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Incidencias Recurrentes</div>
+                <img src="${imgDona}" style="width:100%; height:190px; object-fit:contain;" />
+            </div>
+        </div>
+
+        <div>
+            <div style="font-size:11px; font-weight:800; color:#0B336A; text-transform:uppercase; margin-bottom:6px;">Detalle de Tiempos por Solicitud</div>
+            <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:left;">
+                <thead>
+                    <tr style="background:#f1f5f9; color:#475569; text-transform:uppercase; font-size:9px;">
+                        <th style="padding:7px 8px;">Ticket</th>
+                        <th style="padding:7px 8px;">Ingreso</th>
+                        <th style="padding:7px 8px;">Proveedor / Unidad</th>
+                        <th style="padding:7px 8px;">Prioridad</th>
+                        <th style="padding:7px 8px;">Estado</th>
+                        <th style="padding:7px 8px;">Transcurrido</th>
+                        <th style="padding:7px 8px;">Estado del Plazo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${filasHtml || '<tr><td colspan="7" style="padding:10px; text-align:center; color:#94a3b8;">Sin registros en el periodo</td></tr>'}
+                </tbody>
+            </table>
         </div>
     `;
-    elemento.prepend(divEncabezado);
 
-    if (chartInstance) chartInstance.resize();
-    if (fallaChartInstance) fallaChartInstance.resize();
+    document.body.appendChild(contenedorPDF);
 
-    const opt = { margin: 0.15, filename: `SGMAP_Reporte_Control_${new Date().toISOString().slice(0,10)}.pdf`, image: { type: 'jpeg', quality: 1 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' } };
+    const opt = {
+        margin: 0.25,
+        filename: `SGMAP_Reporte_Control_${prov}_${new Date().toISOString().slice(0, 10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+    };
 
-    setTimeout(() => {
-        html2pdf().set(opt).from(elemento).save().then(() => {
-            controles.style.display = 'flex';
-            btnCerrar.style.display = 'flex';
-            if (bloqueTabla) bloqueTabla.style.display = 'block';
-            document.getElementById('pdfHeader').remove();
-            elemento.style.width = ''; elemento.style.height = ''; elemento.style.padding = '';
-            elemento.classList.add('max-h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
-            
-            if (chartInstance) chartInstance.resize();
-            if (fallaChartInstance) fallaChartInstance.resize();
-        });
-    }, 350);
+    html2pdf().set(opt).from(contenedorPDF).save().then(() => {
+        contenedorPDF.remove();
+    }).catch(() => {
+        contenedorPDF.remove();
+    });
 }
-
 // --- CARGA DE DATOS INICIAL ---
 async function cargarDatosGenerales() {
     const tbody = document.getElementById('tablaCuerpo');
