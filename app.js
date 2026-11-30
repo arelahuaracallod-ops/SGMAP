@@ -653,23 +653,22 @@ async function exportarPDF() {
         `;
     }).join('');
 
-    // Telón visual para evitar parpadeos mientras html2canvas captura el DOM en flujo normal
     const telon = document.createElement('div');
     telon.setAttribute('data-html2canvas-ignore', 'true');
     telon.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);';
     telon.innerHTML = '<div style="background:#fff;padding:14px 24px;border-radius:12px;font-family:Inter,sans-serif;font-size:13px;font-weight:700;color:#0B336A;box-shadow:0 10px 25px rgba(0,0,0,0.2);">Generando reporte PDF...</div>';
 
-    // Contenedor en flujo normal en (0,0) visible para html2canvas
+    // position: fixed en (0,0) evita cualquier desplazamiento horizontal al capturar
     const wrapperPDF = document.createElement('div');
-    wrapperPDF.style.cssText = 'position:absolute;left:0;top:0;width:1060px;background:#ffffff;z-index:99998;';
+    wrapperPDF.style.cssText = 'position:fixed;left:0;top:0;width:960px;background:#ffffff;z-index:99998;margin:0;padding:0;';
 
     const contenedorPDF = document.createElement('div');
-    contenedorPDF.style.cssText = 'width:1060px;background:#ffffff;padding:24px;font-family:Inter,sans-serif;box-sizing:border-box;';
+    contenedorPDF.style.cssText = 'width:960px;background:#ffffff;padding:20px;font-family:Inter,sans-serif;box-sizing:border-box;margin:0;';
 
     contenedorPDF.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #0B336A; padding-bottom: 12px; margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #0B336A; padding-bottom: 10px; margin-bottom: 14px;">
             <div>
-                <h1 style="color:#0B336A; font-size: 20px; font-weight: 800; margin:0;">TRANSALTISA | SGMAP — REPORTE DE CONTROL</h1>
+                <h1 style="color:#0B336A; font-size: 18px; font-weight: 800; margin:0;">TRANSALTISA | SGMAP — REPORTE DE CONTROL</h1>
                 <p style="color:#64748b; font-size: 11px; margin: 4px 0 0 0;">Proveedor: <strong>${prov}</strong> | Proyecto: <strong>${proy}</strong> | Periodo: <strong>${periodo}</strong></p>
             </div>
             <div style="text-align:right; color:#64748b; font-size: 10px;">
@@ -677,37 +676,37 @@ async function exportarPDF() {
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;">
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                 <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Total Solicitudes</div>
-                <div style="font-size:22px; font-weight:800; color:#1e293b; margin:2px 0;">${kpiTotal}</div>
+                <div style="font-size:20px; font-weight:800; color:#1e293b; margin:2px 0;">${kpiTotal}</div>
                 <div style="font-size:9px; color:#94a3b8;">En el periodo filtrado</div>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                 <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Finalizadas / Verif.</div>
-                <div style="font-size:22px; font-weight:800; color:#059669; margin:2px 0;">${kpiAtenciones}</div>
+                <div style="font-size:20px; font-weight:800; color:#059669; margin:2px 0;">${kpiAtenciones}</div>
                 <div style="font-size:9px; color:#64748b;">${subAtenciones}</div>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                 <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">Abiertas en Curso</div>
-                <div style="font-size:22px; font-weight:800; color:#d97706; margin:2px 0;">${kpiAbiertas}</div>
+                <div style="font-size:20px; font-weight:800; color:#d97706; margin:2px 0;">${kpiAbiertas}</div>
                 <div style="font-size:9px; color:#64748b;">${subAbiertas}</div>
             </div>
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                 <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase;">% Cumplimiento</div>
-                <div style="font-size:22px; font-weight:800; color:#7c3aed; margin:2px 0;">${kpiCumplimiento}</div>
+                <div style="font-size:20px; font-weight:800; color:#7c3aed; margin:2px 0;">${kpiCumplimiento}</div>
                 <div style="font-size:9px; color:#64748b;">${subTiempo}</div>
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px;">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
                 <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Comportamiento de Atenciones</div>
-                <img class="pdf-chart-img" src="${imgBarras}" style="width:100%; height:190px; object-fit:contain; display:block; margin:0 auto;" />
+                <img class="pdf-chart-img" src="${imgBarras}" style="width:100%; height:180px; object-fit:contain; display:block; margin:0 auto;" />
             </div>
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px; text-align:center;">
                 <div style="font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">Incidencias Recurrentes</div>
-                <img class="pdf-chart-img" src="${imgDona}" style="width:100%; height:190px; object-fit:contain; display:block; margin:0 auto;" />
+                <img class="pdf-chart-img" src="${imgDona}" style="width:100%; height:180px; object-fit:contain; display:block; margin:0 auto;" />
             </div>
         </div>
 
@@ -736,15 +735,14 @@ async function exportarPDF() {
     document.body.appendChild(wrapperPDF);
     document.body.appendChild(telon);
 
-    // Esperar a que las imágenes de las gráficas terminen de decodificarse
     const imgs = Array.from(contenedorPDF.querySelectorAll('.pdf-chart-img'));
     await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
 
     const opt = {
-        margin: 0.25,
+        margin: 0.2,
         filename: `SGMAP_Reporte_Control_${prov}_${new Date().toISOString().slice(0, 10)}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1060 },
+        html2canvas: { scale: 2, useCORS: true, x: 0, y: 0, scrollX: 0, scrollY: 0, width: 960, windowWidth: 960 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
     };
 
