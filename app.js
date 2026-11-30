@@ -6,17 +6,17 @@ let proveedoresData = [];
 let ticketValidacionActual = '';
 let filtroTablaDashActual = 'TODOS';
 
-// --- REGLAS Y CÁLCULOS DE SLA ---
-function obtenerLimiteSLA(prioridad) {
+// --- REGLAS Y CÁLCULOS DE PLAZO ---
+function obtenerLimitePlazo(prioridad) {
     const p = (prioridad || '').toLowerCase();
     if (p.includes('crítica') || p.includes('critica')) return 4;
     if (p.includes('alta')) return 24;
     return 48; // Media por defecto
 }
 
-function obtenerInfoSLA(t) {
+function obtenerInfoPlazo(t) {
     const estadoNorm = (t.estado || "").trim().toLowerCase();
-    const limite = obtenerLimiteSLA(t.prioridad);
+    const limite = obtenerLimitePlazo(t.prioridad);
     const esCerradoOVerif = (estadoNorm === 'cerrada' || estadoNorm === 'en verificación' || estadoNorm === 'en verificacion');
 
     let transcurrido = 0;
@@ -53,7 +53,7 @@ function obtenerInfoSLA(t) {
     return { limite, transcurrido, diferencia, vencido, enRiesgo, esCerradoOVerif, resumenTexto };
 }
 
-function renderPildoraSLA(t) {
+function renderPildoraPlazo(t) {
     const p = (t.prioridad || 'Media').toLowerCase();
     let etiqueta = 'Media · 48h';
     let clases = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200/80';
@@ -66,11 +66,11 @@ function renderPildoraSLA(t) {
         clases = 'bg-amber-100/90 text-amber-800 border-amber-200 hover:bg-amber-200/80';
     }
 
-    return `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Clic para ver tiempo transcurrido y detalle SLA" class="${clases} border px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer">${etiqueta}</button>`;
+    return `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Clic para ver tiempo transcurrido y correo enviado" class="${clases} border px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-1.5"><i class="far fa-envelope text-[11px] opacity-75"></i>${etiqueta}</button>`;
 }
 
 function parseHoras(t) {
-    return obtenerInfoSLA(t).transcurrido;
+    return obtenerInfoPlazo(t).transcurrido;
 }
 
 // --- FUNCIONES DE MODALES ---
@@ -91,28 +91,27 @@ function abrirModalDetalle(ticketId) {
     const t = ticketsData.find(item => item.ticket === ticketId);
     if (!t) return;
 
-    const sla = obtenerInfoSLA(t);
+    const infoPlazo = obtenerInfoPlazo(t);
 
     document.getElementById('detTicket').textContent = t.ticket;
     document.getElementById('detFecha').textContent = t.fecha ? new Date(t.fecha).toLocaleString('es-PE') : 'N/A';
     document.getElementById('detProveedor').textContent = t.proveedor || 'N/A';
     document.getElementById('detProyecto').textContent = t.proyecto || 'N/A';
     document.getElementById('detUnidad').textContent = t.unidad || 'N/A';
-    document.getElementById('detPrioridadEstado').textContent = `${t.prioridad || 'Media'} (${sla.limite}h) • ${t.estado || 'Pendiente'}`;
+    document.getElementById('detPrioridadEstado').textContent = `${t.prioridad || 'Media'} (${infoPlazo.limite}h) • ${t.estado || 'Pendiente'}`;
     document.getElementById('detAsunto').textContent = t.asunto || 'Sin asunto registrado';
     document.getElementById('detIncidencia').textContent = t.incidencia || 'Sin detalle extendido registrado.';
 
-    // Bloque visual de SLA dentro del modal
     const bloqueSla = document.getElementById('detBloqueSLA');
     const resumenSla = document.getElementById('detSlaResumen');
     const badgeSla = document.getElementById('detSlaBadge');
 
-    resumenSla.textContent = sla.resumenTexto;
-    if (sla.vencido) {
+    resumenSla.textContent = infoPlazo.resumenTexto;
+    if (infoPlazo.vencido) {
         bloqueSla.className = 'rounded-xl p-3.5 border border-red-200 bg-red-50 text-red-900 flex items-center justify-between';
         badgeSla.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white whitespace-nowrap';
         badgeSla.textContent = 'Vencido';
-    } else if (sla.enRiesgo) {
+    } else if (infoPlazo.enRiesgo) {
         bloqueSla.className = 'rounded-xl p-3.5 border border-amber-200 bg-amber-50 text-amber-900 flex items-center justify-between';
         badgeSla.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white whitespace-nowrap';
         badgeSla.textContent = 'En Riesgo';
@@ -180,6 +179,29 @@ function cambiarFiltroTablaDash(estadoFiltro) {
     });
     actualizarDashboardUI();
 }
+
+// --- CERRAR MODALES CON TECLA ESCAPE ---
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const detalleModal = document.getElementById('detalleCorreoModal');
+        const valModal = document.getElementById('validacionModal');
+        const dashModal = document.getElementById('dashboardModal');
+        const passModal = document.getElementById('passModal');
+        const adminModal = document.getElementById('adminModal');
+
+        if (detalleModal && !detalleModal.classList.contains('hidden')) {
+            cerrarModalDetalle();
+        } else if (valModal && !valModal.classList.contains('hidden')) {
+            cerrarModalValidacion();
+        } else if (dashModal && !dashModal.classList.contains('hidden')) {
+            cerrarDashboard();
+        } else if (passModal && !passModal.classList.contains('hidden')) {
+            passModal.classList.add('hidden');
+        } else if (adminModal && !adminModal.classList.contains('hidden')) {
+            cerrarAdmin();
+        }
+    }
+});
 
 // --- BÚSQUEDA ---
 const buscadorEl = document.getElementById('buscador');
@@ -330,7 +352,7 @@ function actualizarDashboardUI() {
     const proveedorSel = document.getElementById('filtroDashboard')?.value || 'TODOS';
     const filtrados = obtenerDatosFiltrados();
     
-    let atenciones = 0, sumaHoras = 0, cumplidosSLA = 0, fueraPlazoCerrados = 0;
+    let atenciones = 0, sumaHoras = 0, cumplidosPlazo = 0, fueraPlazoCerrados = 0;
     let abiertasTotal = 0, abiertasVencidas = 0, abiertasEnPlazo = 0;
     const fallasConteo = { 'GPS': 0, 'Cámaras': 0, 'Energía': 0, 'Otros': 0 };
     
@@ -341,56 +363,55 @@ function actualizarDashboardUI() {
 
     filtrados.forEach(t => {
         const textoBusqueda = ((t.asunto || "") + " " + (t.incidencia || "")).toLowerCase();
-        const sla = obtenerInfoSLA(t);
+        const infoPlazo = obtenerInfoPlazo(t);
         
         if (textoBusqueda.includes('gps') || textoBusqueda.includes('satelital')) fallasConteo['GPS']++;
         else if (textoBusqueda.includes('camara') || textoBusqueda.includes('cámara') || textoBusqueda.includes('video')) fallasConteo['Cámaras']++;
         else if (textoBusqueda.includes('energia') || textoBusqueda.includes('energía') || textoBusqueda.includes('bateria') || textoBusqueda.includes('corriente')) fallasConteo['Energía']++;
         else fallasConteo['Otros']++;
 
-        if (sla.esCerradoOVerif) {
+        if (infoPlazo.esCerradoOVerif) {
             atenciones++;
-            sumaHoras += sla.transcurrido;
-            if (!sla.vencido) cumplidosSLA++;
+            sumaHoras += infoPlazo.transcurrido;
+            if (!infoPlazo.vencido) cumplidosPlazo++;
             else fueraPlazoCerrados++;
         } else {
             abiertasTotal++;
-            if (sla.vencido) abiertasVencidas++;
+            if (infoPlazo.vencido) abiertasVencidas++;
             else abiertasEnPlazo++;
         }
 
-        // Aplicar pestaña de filtro de la tabla inferior
         const pasaFiltroTab =
             filtroTablaDashActual === 'TODOS' ||
-            (filtroTablaDashActual === 'VENCIDAS' && sla.vencido) ||
-            (filtroTablaDashActual === 'EN_PLAZO' && !sla.vencido);
+            (filtroTablaDashActual === 'VENCIDAS' && infoPlazo.vencido) ||
+            (filtroTablaDashActual === 'EN_PLAZO' && !infoPlazo.vencido);
 
         if (tbodyDash && pasaFiltroTab) {
             filasRenderizadas++;
             const fechaCorta = t.fecha ? new Date(t.fecha).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'N/A';
             let balanceHtml = '';
 
-            if (sla.esCerradoOVerif) {
-                balanceHtml = sla.vencido
-                    ? `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Fuera de plazo (+${Math.abs(sla.diferencia)}h)</span>`
-                    : `<span class="text-emerald-600 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full">Cumplió SLA</span>`;
-            } else if (sla.vencido) {
-                balanceHtml = `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Vencido +${Math.abs(sla.diferencia)}h</span>`;
-            } else if (sla.enRiesgo) {
-                balanceHtml = `<span class="text-amber-600 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full">En riesgo · Quedan ${sla.diferencia}h</span>`;
+            if (infoPlazo.esCerradoOVerif) {
+                balanceHtml = infoPlazo.vencido
+                    ? `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Fuera de plazo (+${Math.abs(infoPlazo.diferencia)}h)</span>`
+                    : `<span class="text-emerald-600 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full">En plazo</span>`;
+            } else if (infoPlazo.vencido) {
+                balanceHtml = `<span class="text-red-600 font-bold bg-red-50 px-2.5 py-0.5 rounded-full">Vencido +${Math.abs(infoPlazo.diferencia)}h</span>`;
+            } else if (infoPlazo.enRiesgo) {
+                balanceHtml = `<span class="text-amber-600 font-bold bg-amber-50 px-2.5 py-0.5 rounded-full">En riesgo · Quedan ${infoPlazo.diferencia}h</span>`;
             } else {
-                balanceHtml = `<span class="text-blue-600 font-semibold bg-blue-50 px-2.5 py-0.5 rounded-full">Quedan ${sla.diferencia}h</span>`;
+                balanceHtml = `<span class="text-blue-600 font-semibold bg-blue-50 px-2.5 py-0.5 rounded-full">Quedan ${infoPlazo.diferencia}h</span>`;
             }
 
             tbodyDash.insertAdjacentHTML('beforeend', `
                 <tr class="hover:bg-slate-50 cursor-pointer" onclick="abrirModalDetalle('${t.ticket}')">
-                    <td class="px-3.5 py-2 font-bold text-transaltisa-secondary whitespace-nowrap">${t.ticket}</td>
-                    <td class="px-3.5 py-2 text-slate-500 whitespace-nowrap">${fechaCorta}</td>
-                    <td class="px-3.5 py-2 whitespace-nowrap"><span class="font-semibold text-slate-700">${t.proveedor}</span> · <span class="uppercase font-bold text-slate-600">${t.unidad}</span></td>
-                    <td class="px-3.5 py-2 font-semibold text-slate-600 whitespace-nowrap">${t.prioridad || 'Media'} (${sla.limite}h)</td>
-                    <td class="px-3.5 py-2 font-semibold text-slate-600 whitespace-nowrap">${t.estado}</td>
-                    <td class="px-3.5 py-2 font-bold ${sla.vencido ? 'text-red-600' : 'text-slate-700'} whitespace-nowrap">${sla.transcurrido} hrs</td>
-                    <td class="px-3.5 py-2 whitespace-nowrap">${balanceHtml}</td>
+                    <td class="px-3.5 py-2.5 font-bold text-transaltisa-secondary whitespace-nowrap">${t.ticket}</td>
+                    <td class="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">${fechaCorta}</td>
+                    <td class="px-3.5 py-2.5 whitespace-nowrap"><span class="font-semibold text-slate-700">${t.proveedor}</span> · <span class="uppercase font-bold text-slate-600">${t.unidad}</span></td>
+                    <td class="px-3.5 py-2.5 font-semibold text-slate-600 whitespace-nowrap">${t.prioridad || 'Media'} (${infoPlazo.limite}h)</td>
+                    <td class="px-3.5 py-2.5 font-semibold text-slate-600 whitespace-nowrap">${t.estado}</td>
+                    <td class="px-3.5 py-2.5 font-bold ${infoPlazo.vencido ? 'text-red-600' : 'text-slate-700'} whitespace-nowrap">${infoPlazo.transcurrido} hrs</td>
+                    <td class="px-3.5 py-2.5 whitespace-nowrap">${balanceHtml}</td>
                 </tr>
             `);
         }
@@ -402,11 +423,11 @@ function actualizarDashboardUI() {
 
     document.getElementById('dash-total').textContent = filtrados.length;
     document.getElementById('dash-atenciones').textContent = atenciones;
-    document.getElementById('dash-sub-atenciones').textContent = `${cumplidosSLA} en plazo / ${fueraPlazoCerrados} fuera de plazo`;
+    document.getElementById('dash-sub-atenciones').textContent = `${cumplidosPlazo} en plazo / ${fueraPlazoCerrados} fuera de plazo`;
     document.getElementById('dash-abiertas').textContent = abiertasTotal;
     document.getElementById('dash-sub-abiertas').textContent = `${abiertasVencidas} vencidas / ${abiertasEnPlazo} en plazo`;
     document.getElementById('dash-tiempo').textContent = atenciones > 0 ? `Prom. resolución: ${Math.round(sumaHoras / atenciones)} hrs` : 'Prom. resolución: 0 hrs';
-    document.getElementById('dash-sla').textContent = atenciones > 0 ? Math.round((cumplidosSLA / atenciones) * 100) + '%' : '100%';
+    document.getElementById('dash-sla').textContent = atenciones > 0 ? Math.round((cumplidosPlazo / atenciones) * 100) + '%' : '100%';
 
     const ctx = document.getElementById('proveedorChart').getContext('2d');
     const ctxFalla = document.getElementById('fallaChart').getContext('2d');
@@ -493,17 +514,17 @@ function exportarExcel() {
         ["Total Solicitudes:", document.getElementById('dash-total').textContent],
         ["Atenciones Finalizadas:", document.getElementById('dash-atenciones').textContent],
         ["Abiertas en Curso:", document.getElementById('dash-abiertas').textContent],
-        ["Efectividad SLA:", document.getElementById('dash-sla').textContent],
+        ["% Cumplimiento:", document.getElementById('dash-sla').textContent],
         [],
         ["DETALLE DE ATENCIONES POR PROVEEDOR"]
     ];
 
     const filtrados = obtenerDatosFiltrados();
-    const tableHeaders = ["Ticket ID", "Fecha y Hora", "Proveedor", "Proyecto", "Unidad", "Prioridad", "Plazo SLA (hrs)", "Estado", "Horas Transcurridas", "Cumplimiento SLA", "Asunto", "Detalle de Falla"];
+    const tableHeaders = ["Ticket ID", "Fecha y Hora", "Proveedor", "Proyecto", "Unidad", "Prioridad", "Plazo Máximo (hrs)", "Estado", "Horas Transcurridas", "Cumplimiento de Plazo", "Asunto", "Detalle de Falla"];
     const tableRows = filtrados.map(t => {
-        const sla = obtenerInfoSLA(t);
+        const infoPlazo = obtenerInfoPlazo(t);
         return [
-            t.ticket, t.fecha, t.proveedor, t.proyecto || "N/A", t.unidad, t.prioridad, sla.limite, t.estado, sla.transcurrido, sla.vencido ? "Vencido / Fuera de plazo" : "En plazo", t.asunto || "N/A", t.incidencia || "N/A"
+            t.ticket, t.fecha, t.proveedor, t.proyecto || "N/A", t.unidad, t.prioridad, infoPlazo.limite, t.estado, infoPlazo.transcurrido, infoPlazo.vencido ? "Vencido / Fuera de plazo" : "En plazo", t.asunto || "N/A", t.incidencia || "N/A"
         ];
     });
 
@@ -520,19 +541,13 @@ function exportarPDF() {
     const btnCerrar = document.getElementById('btnCerrarDash');
     const bloqueTabla = document.getElementById('bloqueTablaDash');
     const elemento = document.getElementById('dashboardContent');
-    const chartContainer = document.getElementById('contenedorGraficos');
 
     controles.style.display = 'none';
     btnCerrar.style.display = 'none';
     if (bloqueTabla) bloqueTabla.style.display = 'none';
 
-    elemento.classList.remove('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
+    elemento.classList.remove('max-h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
     elemento.style.width = '1122px'; elemento.style.height = '760px'; elemento.style.padding = '1.25rem'; 
-    
-    if (chartContainer) {
-        chartContainer.classList.remove('min-h-[210px]', 'max-h-[240px]');
-        chartContainer.style.height = '440px';
-    }
 
     const divEncabezado = document.createElement('div');
     divEncabezado.id = "pdfHeader";
@@ -553,15 +568,11 @@ function exportarPDF() {
         html2pdf().set(opt).from(elemento).save().then(() => {
             controles.style.display = 'flex';
             btnCerrar.style.display = 'flex';
-            if (bloqueTabla) bloqueTabla.style.display = 'flex';
+            if (bloqueTabla) bloqueTabla.style.display = 'block';
             document.getElementById('pdfHeader').remove();
             elemento.style.width = ''; elemento.style.height = ''; elemento.style.padding = '';
-            elemento.classList.add('h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
+            elemento.classList.add('max-h-[92vh]', 'overflow-y-auto', 'p-5', 'sm:p-6', 'shadow-2xl');
             
-            if (chartContainer) {
-                chartContainer.style.height = '';
-                chartContainer.classList.add('min-h-[210px]', 'max-h-[240px]');
-            }
             if (chartInstance) chartInstance.resize();
             if (fallaChartInstance) fallaChartInstance.resize();
         });
@@ -574,7 +585,7 @@ async function cargarDatosGenerales() {
     const selectProv = document.getElementById('proveedor');
     const filtroDash = document.getElementById('filtroDashboard');
     
-    tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-medium"><i class="fas fa-spinner fa-spin mr-2"></i> Sincronizando datos...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-medium"><i class="fas fa-spinner fa-spin mr-2"></i> Sincronizando datos...</td></tr>';
     try {
         const response = await fetch(APPS_SCRIPT_URL);
         const data = await response.json();
@@ -600,17 +611,17 @@ async function cargarDatosGenerales() {
             let colorEstado = 'bg-slate-100 text-slate-600', botonAccion = '';
             let rowClass = "hover:bg-slate-50 transition-colors border-b border-slate-50", rowIcon = "";
 
-            const sla = obtenerInfoSLA(t);
+            const infoPlazo = obtenerInfoPlazo(t);
 
             if (estadoNorm !== 'cerrada') {
-                if (sla.vencido) vencidos++;
-                else if (sla.enRiesgo) enRiesgo++;
+                if (infoPlazo.vencido) vencidos++;
+                else if (infoPlazo.enRiesgo) enRiesgo++;
                 else aTiempo++;
 
-                if (sla.vencido || (t.prioridad && t.prioridad.includes('Crítica'))) { 
+                if (infoPlazo.vencido || (t.prioridad && t.prioridad.includes('Crítica'))) { 
                     rowClass = "bg-red-50/70 hover:bg-red-100/70 border-b border-red-100"; 
                     rowIcon = `<i class="fas fa-circle text-[8px] text-red-500 mr-2 animate-pulse"></i>`; 
-                } else if (sla.enRiesgo) { 
+                } else if (infoPlazo.enRiesgo) { 
                     rowClass = "bg-amber-50/50 hover:bg-amber-100/60 border-b border-amber-100"; 
                     rowIcon = `<i class="fas fa-exclamation-triangle text-[10px] text-amber-500 mr-2"></i>`; 
                 }
@@ -633,17 +644,19 @@ async function cargarDatosGenerales() {
             }
             
             const estadoVisible = t.estado || 'Desconocido';
-            const btnVerCorreo = `<button type="button" onclick="abrirModalDetalle('${t.ticket}')" title="Ver correo y detalle de solicitud" class="text-slate-500 hover:text-transaltisa-secondary bg-slate-100 hover:bg-blue-50 h-7 w-7 rounded-lg inline-flex items-center justify-center transition-colors"><i class="fas fa-envelope text-xs"></i></button>`;
 
             tbody.insertAdjacentHTML('beforeend', `
               <tr class="${rowClass}">
-                <td class="px-3.5 py-3.5 font-bold text-slate-800 whitespace-nowrap">${rowIcon}${t.ticket}</td>
-                <td class="px-3.5 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
-                <td class="px-3.5 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
-                <td class="px-3.5 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
-                <td class="px-3.5 py-3.5 text-center whitespace-nowrap">${renderPildoraSLA(t)}</td>
-                <td class="px-2.5 py-3.5 text-center whitespace-nowrap">${btnVerCorreo}</td>
-                <td class="px-3.5 py-3.5 text-center whitespace-nowrap">${botonAccion}</td>
+                <td class="px-4 py-3.5 font-bold whitespace-nowrap">
+                  <button type="button" onclick="abrirModalDetalle('${t.ticket}')" class="text-slate-800 hover:text-transaltisa-secondary transition-colors inline-flex items-center">
+                    ${rowIcon}${t.ticket}
+                  </button>
+                </td>
+                <td class="px-4 py-3.5 font-medium text-slate-500 whitespace-nowrap">${t.proveedor}</td>
+                <td class="px-4 py-3.5 font-bold text-slate-700 uppercase whitespace-nowrap">${t.unidad}</td>
+                <td class="px-4 py-3.5 whitespace-nowrap"><span class="${colorEstado} py-1 px-3 rounded-full text-xs inline-block whitespace-nowrap">${estadoVisible}</span></td>
+                <td class="px-4 py-3.5 text-center whitespace-nowrap">${renderPildoraPlazo(t)}</td>
+                <td class="px-4 py-3.5 text-center whitespace-nowrap">${botonAccion}</td>
               </tr>
             `);
         });
@@ -654,7 +667,7 @@ async function cargarDatosGenerales() {
         
         if (!document.getElementById('dashboardModal').classList.contains('hidden')) actualizarDashboardUI();
     } catch (error) { 
-        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-red-400"><i class="fas fa-wifi mr-2"></i> Error de conexión</td></tr>'; 
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-red-400"><i class="fas fa-wifi mr-2"></i> Error de conexión</td></tr>'; 
     }
 }
 
