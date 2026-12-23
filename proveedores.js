@@ -729,12 +729,9 @@ async function manejarLogin(e) {
 function cerrarSesion() {
   sesionActiva = null;
   sessionStorage.removeItem(STORAGE_KEY_SESSION);
-  document.getElementById('form-login').reset();
-  document.getElementById('vista-portal').classList.add('hidden');
-  document.getElementById('vista-login').classList.remove('hidden');
-  mostrarPanelLogin(window.innerWidth >= 980);
-  renderGridProveedores();
+  window.location.href = 'login.html';
 }
+
 
 /* =========================================================
    CONEXIÓN CON APPS SCRIPT (CUANDO MODO_DEMO = false)
