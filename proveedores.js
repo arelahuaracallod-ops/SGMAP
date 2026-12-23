@@ -1463,12 +1463,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Restaurar sesión activa si el usuario recarga la pestaña
   try {
-    const sesionGuardada = sessionStorage.getItem(STORAGE_KEY_SESSION);
-    if (sesionGuardada) {
-      sesionActiva = JSON.parse(sesionGuardada);
-      abrirVistaPortal();
-    }
-  } catch {
-    sessionStorage.removeItem(STORAGE_KEY_SESSION);
+  const s = JSON.parse(sessionStorage.getItem(STORAGE_KEY_SESSION) || 'null');
+  if (s?.rol === 'PROVEEDOR' && s?.proveedor) {
+    sesionActiva = s;
+    abrirVistaPortal();
+  } else {
+    window.location.href = 'login.html';
   }
+} catch {
+  sessionStorage.removeItem(STORAGE_KEY_SESSION);
+  window.location.href = 'login.html';
+}
+
 });
