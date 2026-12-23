@@ -1,3 +1,8 @@
+const sesion = JSON.parse(sessionStorage.getItem('sgmap_portal_session_v1') || 'null');
+if (!sesion || sesion.rol !== 'CENTRO_CONTROL') {
+  window.location.href = 'login.html';
+}
+
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLkaLu2Fz9Mkl5vAzmuE_BvAe5wglx3T6NS8VUBa7VT9_0urt-6OxdNYN9vHIK6jyh/exec';
 let chartInstance = null;
 let fallaChartInstance = null;
