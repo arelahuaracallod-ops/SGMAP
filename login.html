@@ -4,594 +4,137 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iniciar Sesión | TRANSALTISA SGMAP</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* =========================================================
-       VARIABLES CORPORATIVAS TRANSALTISA | SGMAP
-       ========================================================= */
     :root {
-      --navy: #0B336A;
-      --navy-dark: #072550;
-      --navy-light: #1A52A0;
-      --bg: #F1F5F9;
-      --surface: #FFFFFF;
-      --surface-alt: #F8FAFC;
-      --border: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --text-main: #0F172A;
-      --text-body: #334155;
-      --text-muted: #64748B;
-      --text-soft: #94A3B8;
-      --blue-soft: #EFF6FF;
-      --blue-bg: #DBEAFE;
-      --blue-border: #BFDBFE;
-      --red: #DC2626;
-      --red-soft: #FEF2F2;
-      --red-border: #FECACA;
-      --radius-md: 12px;
+      --navy: #0B336A; --navy-dark: #072550; --navy-light: #1A52A0;
+      --bg: #F1F5F9; --surface: #FFFFFF; --surface-alt: #F8FAFC;
+      --border: #E2E8F0; --border-strong: #CBD5E1;
+      --text-main: #0F172A; --text-body: #334155; --text-muted: #64748B; --text-soft: #94A3B8;
+      --blue-soft: #EFF6FF; --blue-bg: #DBEAFE; --blue-border: #BFDBFE;
+      --red: #DC2626; --red-soft: #FEF2F2; --red-border: #FECACA;
       --radius-lg: 16px;
       --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
       --shadow-modal: 0 20px 48px rgba(15, 23, 42, 0.22);
     }
-
     *, *::before, *::after { box-sizing: border-box; }
-
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0; min-height: 100vh;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
+      background: var(--bg); color: var(--text-main);
     }
-
     button, input { font-family: inherit; }
     button { cursor: pointer; }
     .hidden { display: none !important; }
     .icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
 
-    /* =========================================================
-       HEADER SUPERIOR
-       ========================================================= */
-    .topbar {
-      background-color: var(--navy);
-      color: #FFFFFF;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(11, 51, 106, 0.18);
-    }
-
-    .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 13px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .topbar { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(11,51,106,.18); }
+    .topbar-inner { max-width: 1280px; margin: 0 auto; padding: 13px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
     .brand-logo svg { width: 20px; height: 20px; }
-    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: 0.02em; }
-    .brand-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.35); }
-    .brand-sub { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.04em; }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: .02em; }
+    .brand-divider { width: 1px; height: 16px; background: rgba(255,255,255,.35); }
+    .brand-sub { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.85); letter-spacing: .04em; }
+    .header-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.25); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
-    .header-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .main-wrap { max-width: 1180px; margin: 0 auto; padding: 42px 24px 56px; display: flex; flex-direction: column; align-items: center; }
+    .page-heading { text-align: center; margin-bottom: 26px; }
+    .page-heading h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 31px); font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+    .page-heading p { margin: 0; font-size: 14.5px; color: var(--text-muted); }
 
-    /* =========================================================
-       CONTENEDOR PRINCIPAL Y SELECTOR DE PERFIL
-       ========================================================= */
-    .main-wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 42px 24px 56px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .page-heading {
-      text-align: center;
-      margin-bottom: 26px;
-    }
-
-    .page-heading h1 {
-      margin: 0 0 8px;
-      font-size: clamp(24px, 3vw, 31px);
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.02em;
-    }
-
-    .page-heading p {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--text-muted);
-    }
-
-    /* Selector Centro de Control vs Proveedor */
-    .role-switch {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      width: 100%;
-      max-width: 620px;
-      margin-bottom: 30px;
-    }
-
-    .role-btn {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      text-align: left;
-      transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s, background-color 0.16s;
-    }
-
-    .role-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--border-strong);
-    }
-
-    .role-btn.active {
-      border: 2px solid var(--navy);
-      background: #F6F9FF;
-      box-shadow: 0 8px 22px rgba(11, 51, 106, 0.13);
-    }
-
-    .role-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .role-btn.active .role-icon {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #FFFFFF;
-    }
-
+    .role-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 620px; margin-bottom: 30px; }
+    .role-btn { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); text-align: left; transition: .16s; }
+    .role-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .role-btn.active { border: 2px solid var(--navy); background: #F6F9FF; box-shadow: 0 8px 22px rgba(11,51,106,.13); }
+    .role-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .role-btn.active .role-icon { background: var(--navy); border-color: var(--navy); color: #fff; }
     .role-icon svg { width: 22px; height: 22px; }
+    .role-text strong { display: block; font-size: 14.5px; font-weight: 800; color: var(--text-main); }
+    .role-text span { display: block; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
 
-    .role-text strong {
-      display: block;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .role-text span {
-      display: block;
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* =========================================================
-       TARJETA DE LOGIN (COMPARTIDA)
-       ========================================================= */
-    .login-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px 26px 24px;
-      box-shadow: var(--shadow-card);
-      width: 100%;
-    }
-
-    .card-center {
-      max-width: 430px;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .card-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: #F0F5FF;
-      border: 1px solid #CBD5F5;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
+    .login-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px 26px 24px; box-shadow: var(--shadow-card); width: 100%; }
+    .card-center { max-width: 430px; }
+    .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .card-badge { width: 48px; height: 48px; border-radius: 12px; background: #F0F5FF; border: 1px solid #CBD5F5; color: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .card-badge svg { width: 26px; height: 26px; }
-
-    .card-header h2 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .card-header p {
-      margin: 3px 0 0;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
+    .card-header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .card-header p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); font-weight: 500; }
 
     .form-group { margin-bottom: 16px; }
-
-    .form-group label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-body);
-      margin-bottom: 6px;
-    }
-
-    .label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-body); margin-bottom: 6px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .label-row label { margin-bottom: 0; }
-
-    .link-subtle {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
+    .link-subtle { background: none; border: none; padding: 0; font-size: 12px; font-weight: 500; color: var(--text-muted); }
     .link-subtle:hover { color: var(--navy); text-decoration: underline; }
 
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 12px;
-      width: 17px;
-      height: 17px;
-      color: var(--text-soft);
-      pointer-events: none;
-    }
-
-    .input-wrap input {
-      width: 100%;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 11px 38px;
-      font-size: 13.5px;
-      color: var(--text-main);
-      background: #FFFFFF;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .input-wrap input:focus {
-      border-color: var(--navy-light);
-      box-shadow: 0 0 0 3px rgba(26, 82, 160, 0.12);
-    }
-
-    .btn-eye {
-      position: absolute;
-      right: 8px;
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: transparent;
-      color: var(--text-soft);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-icon { position: absolute; left: 12px; width: 17px; height: 17px; color: var(--text-soft); pointer-events: none; z-index: 2; }
+    .input-wrap input { width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; padding: 11px 40px 11px 38px; font-size: 13.5px; color: var(--text-main); background: #fff; outline: none; }
+    .input-wrap input:focus { border-color: var(--navy-light); box-shadow: 0 0 0 3px rgba(26,82,160,.12); }
+    .btn-eye { position: absolute; right: 8px; z-index: 2; width: 28px; height: 28px; border: none; background: transparent; color: var(--text-soft); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
     .btn-eye:hover { background: var(--surface-alt); color: var(--navy); }
     .btn-eye svg { width: 16px; height: 16px; }
 
-    .form-error {
-      margin-bottom: 14px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: var(--red-soft);
-      border: 1px solid var(--red-border);
-      color: var(--red);
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    .btn-primary {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 18px;
-      border-radius: 10px;
-      border: none;
-      background: var(--navy);
-      color: #FFFFFF;
-      font-size: 13.5px;
-      font-weight: 700;
-      transition: background-color 0.15s;
-    }
-
+    .form-error { margin-bottom: 14px; padding: 10px 12px; border-radius: 9px; background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .btn-primary { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 10px; border: none; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
     .btn-primary:hover:not(:disabled) { background: var(--navy-dark); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+    .card-footer { margin: 14px 0 0; text-align: center; font-size: 11.5px; color: var(--text-muted); }
 
-    .card-footer {
-      margin: 14px 0 0;
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    /* =========================================================
-       SECCIÓN PROVEEDORES (GRID 3x2 + LOGIN LATERAL)
-       ========================================================= */
-    .prov-layout {
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(330px, 400px);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .prov-layout.panel-closed {
-      grid-template-columns: minmax(0, 740px);
-      justify-content: center;
-    }
-
-    .prov-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .prov-card {
-      position: relative;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
-    }
-
-    .prov-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-      box-shadow: 0 8px 22px rgba(11, 51, 106, 0.1);
-    }
-
-    .prov-card.selected {
-      border: 2px solid var(--navy);
-      box-shadow: 0 8px 24px rgba(11, 51, 106, 0.14);
-    }
-
-    .prov-check {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--blue-bg);
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: scale(0.8);
-      transition: opacity 0.15s, transform 0.15s;
-    }
-
+    .prov-layout { width: 100%; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(330px, 400px); gap: 24px; align-items: start; }
+    .prov-layout.panel-closed { grid-template-columns: minmax(0, 740px); justify-content: center; }
+    .prov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .prov-card { position: relative; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 28px 14px; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: var(--shadow-card); transition: .16s; }
+    .prov-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .prov-card.selected { border: 2px solid var(--navy); box-shadow: 0 8px 24px rgba(11,51,106,.14); }
+    .prov-check { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 999px; background: var(--blue-bg); color: var(--navy); display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.8); transition: .15s; }
     .prov-card.selected .prov-check { opacity: 1; transform: scale(1); }
     .prov-check svg { width: 13px; height: 13px; }
-
-    .prov-icon-box {
-      width: 62px;
-      height: 62px;
-      border-radius: 15px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .prov-card.selected .prov-icon-box {
-      background: #F0F5FF;
-      border-color: #CBD5F5;
-    }
-
+    .prov-icon-box { width: 62px; height: 62px; border-radius: 15px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+    .prov-card.selected .prov-icon-box { background: #F0F5FF; border-color: #CBD5F5; }
     .prov-icon-box svg { width: 34px; height: 34px; }
-    .prov-name { font-size: 14.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--text-main); }
+    .prov-name { font-size: 14.5px; font-weight: 800; letter-spacing: .02em; color: var(--text-main); }
 
-    .btn-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .btn-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 8px; border: none; background: transparent; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; }
     .btn-close:hover { background: var(--surface-alt); color: var(--text-main); }
     .btn-close svg { width: 18px; height: 18px; }
-
     .prov-backdrop { display: none; }
 
-    /* Modal recuperar contraseña */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
-      z-index: 120;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-box {
-      background: #FFFFFF;
-      border-radius: var(--radius-lg);
-      max-width: 420px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: var(--shadow-modal);
-      position: relative;
-    }
-
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(2px); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: #fff; border-radius: var(--radius-lg); max-width: 420px; width: 100%; padding: 22px; box-shadow: var(--shadow-modal); position: relative; }
     .modal-box h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
     .modal-box p { margin: 0 0 14px; font-size: 13.5px; color: var(--text-body); line-height: 1.5; }
+    .info-box { padding: 12px 14px; border-radius: 10px; background: var(--blue-soft); border: 1px solid var(--blue-border); color: var(--navy); font-size: 12.5px; line-height: 1.45; margin-bottom: 18px; }
 
-    .info-box {
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      color: var(--navy);
-      font-size: 12.5px;
-      line-height: 1.45;
-      margin-bottom: 18px;
-    }
-
-    /* =========================================================
-       RESPONSIVE
-       ========================================================= */
     @media (max-width: 960px) {
-      .prov-layout,
-      .prov-layout.panel-closed {
-        grid-template-columns: 1fr;
-      }
-
-      .prov-backdrop:not(.hidden) {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(2px);
-        z-index: 90;
-      }
-
-      #panel-prov-login:not(.hidden) {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: calc(100% - 32px);
-        max-width: 410px;
-        z-index: 95;
-        box-shadow: var(--shadow-modal);
-      }
+      .prov-layout, .prov-layout.panel-closed { grid-template-columns: 1fr; }
+      .prov-backdrop:not(.hidden) { display: block; position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 90; }
+      #panel-prov-login:not(.hidden) { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 410px; z-index: 95; box-shadow: var(--shadow-modal); }
     }
-
     @media (max-width: 640px) {
       .topbar-inner { padding: 12px 16px; flex-wrap: wrap; }
-      .header-pill { font-size: 11.5px; padding: 6px 11px; }
       .main-wrap { padding: 28px 16px 40px; }
       .role-switch { grid-template-columns: 1fr; gap: 10px; }
       .prov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .prov-card { padding: 22px 10px; }
     }
   </style>
 </head>
 <body>
-
-  <!-- BARRA SUPERIOR -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 10a7.31 7.31 0 0 0 10 10Z" />
-            <path d="m9 15 3-3" />
-            <path d="M17 13a6 6 0 0 0-6-6" />
-            <path d="M21 13A10 10 0 0 0 11 3" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/></svg>
         </div>
         <span class="brand-name">TRANSALTISA</span>
-        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-divider"></span>
         <span class="brand-sub">SGMAP</span>
       </div>
-
       <div class="header-pill">
-        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-        </svg>
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>Acceso Unificado</span>
       </div>
     </div>
@@ -603,298 +146,174 @@
       <p>Selecciona tu perfil para acceder a la plataforma</p>
     </div>
 
-    <!-- SELECTOR DE PERFIL: CENTRO DE CONTROL vs PROVEEDOR -->
-    <div class="role-switch" role="tablist" aria-label="Tipo de usuario">
-      <button type="button" id="tab-control" class="role-btn active" role="tab" aria-selected="true" aria-controls="seccion-control">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" />
-            <line x1="8" y1="21" x2="16" y2="21" />
-            <line x1="12" y1="17" x2="12" y2="21" />
-          </svg>
-        </div>
-        <div class="role-text">
-          <strong>Centro de Control</strong>
-          <span>Personal interno Transaltisa</span>
-        </div>
+    <div class="role-switch" role="tablist">
+      <button type="button" id="tab-control" class="role-btn active" role="tab" aria-selected="true">
+        <div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <div class="role-text"><strong>Centro de Control</strong><span>Personal interno Transaltisa</span></div>
       </button>
-
-      <button type="button" id="tab-proveedor" class="role-btn" role="tab" aria-selected="false" aria-controls="seccion-proveedor">
-        <div class="role-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-          </svg>
-        </div>
-        <div class="role-text">
-          <strong>Proveedor</strong>
-          <span>Seguimiento de tickets asignados</span>
-        </div>
+      <button type="button" id="tab-proveedor" class="role-btn" role="tab" aria-selected="false">
+        <div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="role-text"><strong>Proveedor</strong><span>Seguimiento de tickets asignados</span></div>
       </button>
     </div>
 
-    <!-- VISTA A: INGRESO CENTRO DE CONTROL -->
-    <section id="seccion-control" class="login-card card-center" role="tabpanel" aria-labelledby="tab-control">
+    <section id="seccion-control" class="login-card card-center">
       <div class="card-header">
-        <div class="card-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-        </div>
-        <div>
-          <h2>Centro de Control</h2>
-          <p>Administración de tickets, SLA y reportes</p>
-        </div>
+        <div class="card-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div><h2>Centro de Control</h2><p>Administración de tickets, SLA y reportes</p></div>
       </div>
-
       <form id="form-control" novalidate>
         <div class="form-group">
           <label for="cc-usuario">Usuario o correo corporativo</label>
           <div class="input-wrap">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <input type="email" id="cc-usuario" placeholder="control@transaltisa.com" autocomplete="username" required />
           </div>
         </div>
-
         <div class="form-group">
           <div class="label-row">
             <label for="cc-password">Contraseña</label>
             <button type="button" class="link-subtle" data-open-help="true">¿Problemas para ingresar?</button>
           </div>
           <div class="input-wrap">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="7.5" cy="15.5" r="5.5" />
-              <path d="m21 2-9.6 9.6" />
-              <path d="m15.5 7.5 3 3L22 7l-3-3" />
-            </svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
             <input type="password" id="cc-password" placeholder="••••••••" autocomplete="current-password" required />
-            <button type="button" class="btn-eye" data-toggle-pass="cc-password" aria-label="Mostrar u ocultar contraseña"></button>
+            <button type="button" class="btn-eye" data-toggle-pass="cc-password" aria-label="Mostrar u ocultar contraseña">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
           </div>
         </div>
-
         <div id="cc-error" class="form-error hidden" role="alert"></div>
-
         <button type="submit" id="btn-cc-ingresar" class="btn-primary">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>Ingresar a Centro de Control</span>
         </button>
-
         <p class="card-footer">Uso exclusivo del equipo de operaciones TRANSALTISA</p>
       </form>
     </section>
 
-    <!-- VISTA B: INGRESO PROVEEDOR -->
-    <section id="seccion-proveedor" class="prov-layout hidden" role="tabpanel" aria-labelledby="tab-proveedor">
-      <div id="prov-grid" class="prov-grid" aria-label="Empresas proveedoras"></div>
-
-      <div id="prov-backdrop" class="prov-backdrop hidden" aria-hidden="true"></div>
-
-      <aside id="panel-prov-login" class="login-card hidden" aria-labelledby="prov-login-title">
-        <button type="button" id="btn-cerrar-prov" class="btn-close" aria-label="Cerrar panel de acceso">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+    <section id="seccion-proveedor" class="prov-layout hidden">
+      <div id="prov-grid" class="prov-grid"></div>
+      <div id="prov-backdrop" class="prov-backdrop hidden"></div>
+      <aside id="panel-prov-login" class="login-card hidden">
+        <button type="button" id="btn-cerrar-prov" class="btn-close" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
-
-        <div class="card-header" style="padding-right: 28px;">
-          <div id="prov-login-logo" class="card-badge" aria-hidden="true"></div>
-          <div>
-            <h2 id="prov-login-title">Portal de Proveedores</h2>
-            <p id="prov-login-sub">Proveedor: MIO</p>
-          </div>
+        <div class="card-header" style="padding-right:28px;">
+          <div id="prov-login-logo" class="card-badge"></div>
+          <div><h2>Portal de Proveedores</h2><p id="prov-login-sub">Proveedor: MIO</p></div>
         </div>
-
         <form id="form-proveedor" novalidate>
           <div class="form-group">
             <label for="pv-usuario">Usuario</label>
             <div class="input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <input type="email" id="pv-usuario" placeholder="ejemplo@mio.com" autocomplete="username" required />
             </div>
           </div>
-
           <div class="form-group">
             <div class="label-row">
               <label for="pv-password">Contraseña</label>
               <button type="button" class="link-subtle" data-open-help="true">¿Olvidaste tu contraseña?</button>
             </div>
             <div class="input-wrap">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="7.5" cy="15.5" r="5.5" />
-                <path d="m21 2-9.6 9.6" />
-                <path d="m15.5 7.5 3 3L22 7l-3-3" />
-              </svg>
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
               <input type="password" id="pv-password" placeholder="••••••••" autocomplete="current-password" required />
-              <button type="button" class="btn-eye" data-toggle-pass="pv-password" aria-label="Mostrar u ocultar contraseña"></button>
+              <button type="button" class="btn-eye" data-toggle-pass="pv-password" aria-label="Mostrar u ocultar contraseña">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
           </div>
-
           <div id="pv-error" class="form-error hidden" role="alert"></div>
-
           <button type="submit" id="btn-pv-ingresar" class="btn-primary">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>Ingresar al Portal</span>
           </button>
-
           <p id="pv-footer" class="card-footer">Acceso exclusivo para personal autorizado MIO</p>
         </form>
       </aside>
     </section>
   </main>
 
-  <!-- MODAL DE AYUDA -->
-  <div id="modal-ayuda" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ayuda-title">
+  <div id="modal-ayuda" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <button type="button" class="btn-close" id="btn-cerrar-ayuda" aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      <h3 id="ayuda-title">Recuperar acceso</h3>
-      <p>Por seguridad, el restablecimiento de credenciales de <strong>SGMAP</strong> es gestionado por el Centro de Control de <strong>TRANSALTISA</strong>.</p>
-      <div class="info-box">
-        Contacta al administrador o supervisor de operaciones indicando tu correo autorizado y empresa.
-      </div>
+      <h3>Recuperar acceso</h3>
+      <p>El restablecimiento de credenciales de <strong>SGMAP</strong> lo gestiona el Centro de Control de <strong>TRANSALTISA</strong>.</p>
+      <div class="info-box">Contacta al administrador o supervisor de operaciones indicando tu correo autorizado y empresa.</div>
       <button type="button" id="btn-ok-ayuda" class="btn-primary">Entendido</button>
     </div>
   </div>
 
   <script>
-    /* =========================================================
-       CONFIGURACIÓN DE RUTAS Y CONEXIÓN SGMAP
-       ========================================================= */
-    const MODO_DEMO = true; // Cambiar a false al conectar con Apps Script
+    const MODO_DEMO = true;
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxLkaLu2Fz9Mkl5vAzmuE_BvAe5wglx3T6NS8VUBa7VT9_0urt-6OxdNYN9vHIK6jyh/exec';
-
-    // Ajusta RUTA_CENTRO_CONTROL al nombre real de tu archivo principal SGMAP
     const RUTA_CENTRO_CONTROL = 'index.html';
     const RUTA_PROVEEDORES = 'proveedores.html';
     const STORAGE_KEY_SESSION = 'sgmap_portal_session_v1';
 
-    // Credenciales SOLO para pruebas en MODO_DEMO = true
     const DEMO_CONTROL = [
       { user: 'control@transaltisa.com', pass: 'transaltisa2026', nombre: 'Centro de Control', cargo: 'Operador' },
-      { user: 'admin@transaltisa.com',   pass: 'admin2026',       nombre: 'Administrador SGMAP', cargo: 'Admin' }
+      { user: 'admin@transaltisa.com', pass: 'admin2026', nombre: 'Administrador SGMAP', cargo: 'Admin' }
     ];
 
     const PROVEEDORES = [
-      { id: 'RRV',       nombre: 'RRV',       demoUser: 'soporte@rrv.com',       demoPass: 'rrv2026' },
+      { id: 'RRV', nombre: 'RRV', demoUser: 'soporte@rrv.com', demoPass: 'rrv2026' },
       { id: 'WISETRACK', nombre: 'WISETRACK', demoUser: 'soporte@wisetrack.com', demoPass: 'wise2026' },
-      { id: 'TRACKLOG',  nombre: 'TRACKLOG',  demoUser: 'soporte@tracklog.com',  demoPass: 'track2026' },
-      { id: 'MIO',       nombre: 'MIO',       demoUser: 'soporte@mio.com',       demoPass: 'mio2026' },
-      { id: 'COMSATEL',  nombre: 'COMSATEL',  demoUser: 'soporte@comsatel.com',  demoPass: 'com2026' },
-      { id: 'NAVISAF',   nombre: 'NAVISAF',   demoUser: 'soporte@navisaf.com',   demoPass: 'navi2026' }
+      { id: 'TRACKLOG', nombre: 'TRACKLOG', demoUser: 'soporte@tracklog.com', demoPass: 'track2026' },
+      { id: 'MIO', nombre: 'MIO', demoUser: 'soporte@mio.com', demoPass: 'mio2026' },
+      { id: 'COMSATEL', nombre: 'COMSATEL', demoUser: 'soporte@comsatel.com', demoPass: 'com2026' },
+      { id: 'NAVISAF', nombre: 'NAVISAF', demoUser: 'soporte@navisaf.com', demoPass: 'navi2026' }
     ];
 
     const ICONOS_PROVEEDOR = {
-      RRV: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>`,
-      WISETRACK: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11"/><path d="M8 21l4-10 4 10"/><path d="M9.5 16h5"/><circle cx="12" cy="8" r="1.7" fill="currentColor"/><path d="M7.5 11a6 6 0 0 1 0-6"/><path d="M16.5 5a6 6 0 0 1 0 6"/></svg>`,
-      TRACKLOG: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2"/><path d="M6 15c0-3 3-3 6-3s6 0 6-3"/><path d="M18 3a3 3 0 0 0-3 3c0 2.5 3 5 3 5s3-2.5 3-5a3 3 0 0 0-3-3z"/><circle cx="18" cy="6" r="1" fill="currentColor"/><path d="M8 17h3a2 2 0 0 0 0-4"/></svg>`,
-      MIO: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5a5 5 0 0 1 4.5 4.5"/><path d="M13 2.5a8 8 0 0 1 7.5 7.5"/><text x="11" y="19.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none" font-family="Inter, sans-serif">MIO</text></svg>`,
-      COMSATEL: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" fill="currentColor" fill-opacity="0.14"/><path d="m9 15 3.5-3.5"/><circle cx="13" cy="11" r="1" fill="currentColor"/><path d="M16 12a5 5 0 0 0-5-5"/><path d="M20 12a9 9 0 0 0-9-9"/><path d="M6 20h6"/></svg>`,
-      NAVISAF: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13"/><path d="M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>`
+      RRV: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>',
+      WISETRACK: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 10v11"/><path d="M8 21l4-10 4 10"/><path d="M9.5 16h5"/><circle cx="12" cy="8" r="1.7" fill="currentColor"/></svg>',
+      TRACKLOG: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="2"/><path d="M6 15c0-3 3-3 6-3s6 0 6-3"/><path d="M18 3a3 3 0 0 0-3 3c0 2.5 3 5 3 5s3-2.5 3-5a3 3 0 0 0-3-3z"/></svg>',
+      MIO: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 5.5a5 5 0 0 1 4.5 4.5"/><path d="M13 2.5a8 8 0 0 1 7.5 7.5"/><text x="11" y="19.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor" stroke="none">MIO</text></svg>',
+      COMSATEL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" fill="currentColor" fill-opacity=".14"/><path d="m9 15 3.5-3.5"/><path d="M16 12a5 5 0 0 0-5-5"/><path d="M6 20h6"/></svg>',
+      NAVISAF: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13"/><path d="M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>'
     };
 
-    const SVG_EYE_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-    const SVG_EYE_OFF  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    const SVG_EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const SVG_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
     let proveedorActivo = 'MIO';
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, s => ({
-        '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
-      }[s]));
+    function esc(s) {
+      return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[c];
+      });
+    }
+    function setErr(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = msg;
+      el.classList.remove('hidden');
+    }
+    function clearErr(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+    function guardarSesion(obj) {
+      try { sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(obj)); } catch (e) {}
     }
 
-    function mostrarError(id, htmlMsg) {
-      const box = document.getElementById(id);
-      box.innerHTML = htmlMsg;
-      box.classList.remove('hidden');
-    }
-
-    function ocultarError(id) {
-      const box = document.getElementById(id);
-      box.textContent = '';
-      box.classList.add('hidden');
-    }
-
-    /* CAMBIO ENTRE CENTRO DE CONTROL Y PROVEEDOR */
     function cambiarPerfil(rol) {
       const esControl = rol === 'control';
       document.getElementById('tab-control').classList.toggle('active', esControl);
       document.getElementById('tab-control').setAttribute('aria-selected', String(esControl));
       document.getElementById('tab-proveedor').classList.toggle('active', !esControl);
       document.getElementById('tab-proveedor').setAttribute('aria-selected', String(!esControl));
-
       document.getElementById('seccion-control').classList.toggle('hidden', !esControl);
       document.getElementById('seccion-proveedor').classList.toggle('hidden', esControl);
-
-      ocultarError('cc-error');
-      ocultarError('pv-error');
-
-      if (!esControl) {
-        mostrarPanelProv(window.innerWidth >= 960);
-      } else {
-        document.getElementById('cc-usuario').focus();
-      }
-    }
-
-    /* PROVEEDORES */
-    function renderGridProveedores() {
-      const grid = document.getElementById('prov-grid');
-      grid.innerHTML = PROVEEDORES.map(p => `
-        <button type="button" class="prov-card ${p.id === proveedorActivo ? 'selected' : ''}" data-prov="${escapeHtml(p.id)}" aria-pressed="${p.id === proveedorActivo}">
-          <span class="prov-check" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </span>
-          <div class="prov-icon-box" aria-hidden="true">${ICONOS_PROVEEDOR[p.id] || ''}</div>
-          <span class="prov-name">${escapeHtml(p.nombre)}</span>
-        </button>
-      `).join('');
-
-      grid.querySelectorAll('.prov-card').forEach(card => {
-        card.addEventListener('click', () => seleccionarProveedor(card.dataset.prov, true));
-      });
-    }
-
-    function seleccionarProveedor(id, abrir) {
-      const p = PROVEEDORES.find(x => x.id === id);
-      if (!p) return;
-      proveedorActivo = p.id;
-
-      document.querySelectorAll('.prov-card').forEach(c => {
-        const sel = c.dataset.prov === p.id;
-        c.classList.toggle('selected', sel);
-        c.setAttribute('aria-pressed', String(sel));
-      });
-
-      document.getElementById('prov-login-logo').innerHTML = ICONOS_PROVEEDOR[p.id] || '';
-      document.getElementById('prov-login-sub').textContent = `Proveedor: ${p.nombre}`;
-      document.getElementById('pv-footer').textContent = `Acceso exclusivo para personal autorizado ${p.nombre}`;
-      document.getElementById('pv-usuario').placeholder = `ejemplo@${p.id.toLowerCase()}.com`;
-      ocultarError('pv-error');
-
-      if (abrir) {
-        mostrarPanelProv(true);
-        setTimeout(() => document.getElementById('pv-usuario').focus(), 50);
-      }
+      clearErr('cc-error');
+      clearErr('pv-error');
+      if (!esControl) mostrarPanelProv(window.innerWidth >= 960);
     }
 
     function mostrarPanelProv(visible) {
@@ -903,164 +322,162 @@
       document.getElementById('seccion-proveedor').classList.toggle('panel-closed', !visible);
     }
 
-    /* AUTENTICACIÓN CENTRO DE CONTROL */
+    function renderGridProveedores() {
+      const grid = document.getElementById('prov-grid');
+      if (!grid) return;
+      grid.innerHTML = PROVEEDORES.map(function (p) {
+        return '<button type="button" class="prov-card ' + (p.id === proveedorActivo ? 'selected' : '') + '" data-prov="' + esc(p.id) + '">' +
+          '<span class="prov-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>' +
+          '<div class="prov-icon-box">' + (ICONOS_PROVEEDOR[p.id] || '') + '</div>' +
+          '<span class="prov-name">' + esc(p.nombre) + '</span></button>';
+      }).join('');
+      grid.querySelectorAll('.prov-card').forEach(function (btn) {
+        btn.addEventListener('click', function () { seleccionarProveedor(btn.getAttribute('data-prov'), true); });
+      });
+    }
+
+    function seleccionarProveedor(id, abrir) {
+      const p = PROVEEDORES.find(function (x) { return x.id === id; });
+      if (!p) return;
+      proveedorActivo = p.id;
+      document.querySelectorAll('.prov-card').forEach(function (c) {
+        c.classList.toggle('selected', c.getAttribute('data-prov') === p.id);
+      });
+      document.getElementById('prov-login-logo').innerHTML = ICONOS_PROVEEDOR[p.id] || '';
+      document.getElementById('prov-login-sub').textContent = 'Proveedor: ' + p.nombre;
+      document.getElementById('pv-footer').textContent = 'Acceso exclusivo para personal autorizado ' + p.nombre;
+      document.getElementById('pv-usuario').placeholder = 'ejemplo@' + p.id.toLowerCase() + '.com';
+      clearErr('pv-error');
+      if (abrir) {
+        mostrarPanelProv(true);
+        document.getElementById('pv-usuario').focus();
+      }
+    }
+
     async function loginControl(e) {
       e.preventDefault();
       const usuario = document.getElementById('cc-usuario').value.trim().toLowerCase();
       const password = document.getElementById('cc-password').value;
+      if (!usuario || !password) { setErr('cc-error', 'Ingresa tu usuario y contraseña.'); return; }
+      clearErr('cc-error');
+
       const btn = document.getElementById('btn-cc-ingresar');
-
-      if (!usuario || !password) {
-        mostrarError('cc-error', 'Ingresa tu usuario y contraseña.');
-        return;
-      }
-
-      ocultarError('cc-error');
-      const original = btn.innerHTML;
+      const textoOrig = btn.innerHTML;
       btn.disabled = true;
       btn.textContent = 'Verificando...';
-
       try {
         if (MODO_DEMO) {
-          const match = DEMO_CONTROL.find(u => u.user === usuario && u.pass === password);
-          if (!match) {
-            mostrarError('cc-error', 'Credenciales inválidas. Demo: <strong>control@transaltisa.com</strong> / <strong>transaltisa2026</strong>');
+          const u = DEMO_CONTROL.find(function (x) { return x.user === usuario && x.pass === password; });
+          if (!u) {
+            setErr('cc-error', 'Credenciales inválidas. Demo: <strong>control@transaltisa.com</strong> / <strong>transaltisa2026</strong>');
             return;
           }
-          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
-            rol: 'CENTRO_CONTROL',
-            usuario: match.user,
-            nombre: match.nombre,
-            cargo: match.cargo
-          }));
+          guardarSesion({ rol: 'CENTRO_CONTROL', usuario: u.user, nombre: u.nombre, cargo: u.cargo });
         } else {
           const resp = await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'loginControl', usuario, password })
+            body: JSON.stringify({ action: 'loginControl', usuario: usuario, password: password })
           });
           const data = await resp.json();
-          if (!data.ok) {
-            mostrarError('cc-error', escapeHtml(data.message || 'Credenciales inválidas.'));
-            return;
-          }
-          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
-            rol: 'CENTRO_CONTROL',
-            usuario,
-            nombre: data.nombre || 'Centro de Control',
-            token: data.token
-          }));
+          if (!data.ok) { setErr('cc-error', esc(data.message || 'Credenciales inválidas.')); return; }
+          guardarSesion({ rol: 'CENTRO_CONTROL', usuario: usuario, nombre: data.nombre || 'Centro de Control', token: data.token });
         }
         window.location.href = RUTA_CENTRO_CONTROL;
-      } catch {
-        mostrarError('cc-error', 'Error de conexión con el servidor.');
+      } catch (err) {
+        setErr('cc-error', 'Error de conexión con el servidor.');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = original;
+        btn.innerHTML = textoOrig;
       }
     }
 
-    /* AUTENTICACIÓN PROVEEDOR */
     async function loginProveedor(e) {
       e.preventDefault();
       const usuario = document.getElementById('pv-usuario').value.trim().toLowerCase();
       const password = document.getElementById('pv-password').value;
+      if (!usuario || !password) { setErr('pv-error', 'Ingresa tu usuario y contraseña.'); return; }
+      clearErr('pv-error');
+
       const btn = document.getElementById('btn-pv-ingresar');
-
-      if (!usuario || !password) {
-        mostrarError('pv-error', 'Ingresa tu usuario y contraseña.');
-        return;
-      }
-
-      ocultarError('pv-error');
-      const original = btn.innerHTML;
+      const textoOrig = btn.innerHTML;
       btn.disabled = true;
       btn.textContent = 'Verificando...';
-
       try {
         if (MODO_DEMO) {
-          const p = PROVEEDORES.find(x => x.id === proveedorActivo);
+          const p = PROVEEDORES.find(function (x) { return x.id === proveedorActivo; });
           if (!p || usuario !== p.demoUser || password !== p.demoPass) {
-            mostrarError('pv-error', `Credenciales inválidas. Demo ${escapeHtml(p.nombre)}: <strong>${escapeHtml(p.demoUser)}</strong> / <strong>${escapeHtml(p.demoPass)}</strong>`);
+            setErr('pv-error', 'Credenciales inválidas. Demo ' + esc(p.nombre) + ': <strong>' + esc(p.demoUser) + '</strong> / <strong>' + esc(p.demoPass) + '</strong>');
             return;
           }
-          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
-            rol: 'PROVEEDOR',
-            proveedor: p.id,
-            usuario
-          }));
+          guardarSesion({ rol: 'PROVEEDOR', proveedor: p.id, usuario: usuario });
         } else {
           const resp = await fetch(APPS_SCRIPT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'loginProveedor', proveedor: proveedorActivo, usuario, password })
+            body: JSON.stringify({ action: 'loginProveedor', proveedor: proveedorActivo, usuario: usuario, password: password })
           });
           const data = await resp.json();
-          if (!data.ok) {
-            mostrarError('pv-error', escapeHtml(data.message || 'Credenciales inválidas.'));
-            return;
-          }
-          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({
-            rol: 'PROVEEDOR',
-            proveedor: proveedorActivo,
-            usuario,
-            token: data.token
-          }));
+          if (!data.ok) { setErr('pv-error', esc(data.message || 'Credenciales inválidas.')); return; }
+          guardarSesion({ rol: 'PROVEEDOR', proveedor: proveedorActivo, usuario: usuario, token: data.token });
         }
         window.location.href = RUTA_PROVEEDORES;
-      } catch {
-        mostrarError('pv-error', 'Error de conexión con el servidor.');
+      } catch (err) {
+        setErr('pv-error', 'Error de conexión con el servidor.');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = original;
+        btn.innerHTML = textoOrig;
       }
     }
 
-    /* INICIALIZACIÓN */
-    document.addEventListener('DOMContentLoaded', () => {
-      // Redirige directo si ya hay sesión activa
+    function iniciar() {
       try {
         const s = JSON.parse(sessionStorage.getItem(STORAGE_KEY_SESSION) || 'null');
-        if (s?.rol === 'CENTRO_CONTROL') { window.location.href = RUTA_CENTRO_CONTROL; return; }
-        if (s?.rol === 'PROVEEDOR' && s?.proveedor) { window.location.href = RUTA_PROVEEDORES; return; }
-      } catch { sessionStorage.removeItem(STORAGE_KEY_SESSION); }
+        if (s && s.rol === 'CENTRO_CONTROL') { window.location.href = RUTA_CENTRO_CONTROL; return; }
+        if (s && s.rol === 'PROVEEDOR' && s.proveedor) { window.location.href = RUTA_PROVEEDORES; return; }
+      } catch (e) {
+        try { sessionStorage.removeItem(STORAGE_KEY_SESSION); } catch (ex) {}
+      }
 
       renderGridProveedores();
       seleccionarProveedor('MIO', false);
 
-      document.getElementById('tab-control').addEventListener('click', () => cambiarPerfil('control'));
-      document.getElementById('tab-proveedor').addEventListener('click', () => cambiarPerfil('proveedor'));
+      document.getElementById('tab-control').addEventListener('click', function () { cambiarPerfil('control'); });
+      document.getElementById('tab-proveedor').addEventListener('click', function () { cambiarPerfil('proveedor'); });
       document.getElementById('form-control').addEventListener('submit', loginControl);
       document.getElementById('form-proveedor').addEventListener('submit', loginProveedor);
+      document.getElementById('btn-cerrar-prov').addEventListener('click', function () { mostrarPanelProv(false); });
+      document.getElementById('prov-backdrop').addEventListener('click', function () { mostrarPanelProv(false); });
 
-      document.getElementById('btn-cerrar-prov').addEventListener('click', () => mostrarPanelProv(false));
-      document.getElementById('prov-backdrop').addEventListener('click', () => mostrarPanelProv(false));
-
-      // Toggle mostrar/ocultar contraseña en ambos formularios
-      document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-        btn.innerHTML = SVG_EYE_OPEN;
-        btn.addEventListener('click', () => {
-          const inp = document.getElementById(btn.dataset.togglePass);
-          const visible = inp.type === 'password';
-          inp.type = visible ? 'text' : 'password';
-          btn.innerHTML = visible ? SVG_EYE_OFF : SVG_EYE_OPEN;
+      document.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const inp = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          const mostrar = inp.type === 'password';
+          inp.type = mostrar ? 'text' : 'password';
+          btn.innerHTML = mostrar ? SVG_EYE_OFF : SVG_EYE_OPEN;
         });
       });
 
-      // Modal ayuda
       const modal = document.getElementById('modal-ayuda');
-      document.querySelectorAll('[data-open-help]').forEach(b => b.addEventListener('click', () => modal.classList.remove('hidden')));
-      document.getElementById('btn-cerrar-ayuda').addEventListener('click', () => modal.classList.add('hidden'));
-      document.getElementById('btn-ok-ayuda').addEventListener('click', () => modal.classList.add('hidden'));
-      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
-
-      document.addEventListener('keydown', e => {
+      document.querySelectorAll('[data-open-help]').forEach(function (b) {
+        b.addEventListener('click', function () { modal.classList.remove('hidden'); });
+      });
+      document.getElementById('btn-cerrar-ayuda').addEventListener('click', function () { modal.classList.add('hidden'); });
+      document.getElementById('btn-ok-ayuda').addEventListener('click', function () { modal.classList.add('hidden'); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.add('hidden'); });
+      document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           modal.classList.add('hidden');
           if (window.innerWidth < 960) mostrarPanelProv(false);
         }
       });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', iniciar);
+    } else {
+      iniciar();
+    }
   </script>
 </body>
 </html>
